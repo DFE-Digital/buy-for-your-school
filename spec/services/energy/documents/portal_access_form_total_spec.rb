@@ -10,8 +10,8 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: organisation, **input_values) }
   let(:energy_gas_meter) { create(:energy_gas_meter, :with_valid_data, onboarding_case_organisation:, **gas_meter_values) }
 
-  let(:workbook) { RubyXL::Parser.parse(service.output_file_xl) }
-  let(:worksheet) { workbook.worksheets[0] }
+  let(:workbook) { instance_double(RubyXL::Workbook, write: nil) }
+  let(:worksheet) { SpecSupport::FakeXlsxWorksheet.new }
   let(:starting_row) { Energy::Documents::PortalAccessFormTotal::STARTING_ROW_NUMBER }
 
   let(:establishment_group) { create(:establishment_group, name: "Department for Education") }
@@ -29,6 +29,11 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
   end
 
   describe "#call" do
+    def stub_workbook_and_worksheet
+      allow(service).to receive(:workbook).and_return(workbook)
+      allow(service).to receive(:worksheet).and_return(worksheet)
+    end
+
     let(:input_values) do
       {
         gas_current_supplier: gas_supplier,
@@ -41,16 +46,15 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
       }
     end
 
-    after { FileUtils.rm_f(service.output_file_xl) }
-
     describe "creates site addition details on XL document" do
       before do
         energy_gas_meter
+        stub_workbook_and_worksheet
         service.call
       end
 
-      it "creates new xl file" do
-        expect(File.exist?(service.output_file_xl)).to be true
+      it "writes the workbook to the output file" do
+        expect(workbook).to have_received(:write).with(service.output_file_xl)
       end
 
       it "Matches portal access details" do
@@ -71,6 +75,7 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
     describe "single meter" do
       before do
         energy_gas_meter
+        stub_workbook_and_worksheet
         service.call
       end
 
@@ -96,6 +101,7 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
         before do
           gas_meter1
           gas_meter2
+          stub_workbook_and_worksheet
           service.call
         end
 
