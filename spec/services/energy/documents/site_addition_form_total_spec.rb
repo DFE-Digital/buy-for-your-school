@@ -10,8 +10,8 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, **input_values) }
   let(:energy_gas_meter) { create(:energy_gas_meter, :with_valid_data, onboarding_case_organisation:, **gas_meter_values) }
 
-  let(:workbook) { RubyXL::Parser.parse(service.output_file_xl) }
-  let(:worksheet) { workbook.worksheets[0] }
+  let(:workbook) { instance_double(RubyXL::Workbook, write: nil) }
+  let(:worksheet) { SpecSupport::FakeXlsxWorksheet.new }
   let(:starting_row) { Energy::Documents::SiteAdditionFormTotal::STARTING_ROW_NUMBER }
 
   let(:gas_supplier) { :edf_energy }
@@ -29,6 +29,11 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
   end
 
   describe "#call" do
+    def stub_workbook_and_worksheet
+      allow(service).to receive(:workbook).and_return(workbook)
+      allow(service).to receive(:worksheet).and_return(worksheet)
+    end
+
     let(:input_values) do
       {
         gas_current_supplier: gas_supplier,
@@ -50,17 +55,13 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
       }
     end
 
-    after { FileUtils.rm_f(service.output_file_xl) }
-
     it "creates site addition details for a single meter" do
       energy_gas_meter
+      stub_workbook_and_worksheet
+      expect(workbook).to receive(:write).with(service.output_file_xl)
       service.call
 
       row = worksheet[starting_row]
-
-      aggregate_failures "file output" do
-        expect(File.exist?(service.output_file_xl)).to be true
-      end
 
       aggregate_failures "organisation details" do
         expect(row[0].value).to eq(Energy::Documents::SiteAdditionForm::CUSTOMER_NAME)
@@ -120,6 +121,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
 
       it "matches gas supplier name" do
         energy_gas_meter
+        stub_workbook_and_worksheet
         service.call
 
         expect(worksheet[starting_row][38].value).to eq("Other gas supplier")
@@ -135,6 +137,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
       it "creates site addition details for each meter" do
         gas_meter1
         gas_meter2
+        stub_workbook_and_worksheet
         service.call
 
         first_row = worksheet[starting_row]
