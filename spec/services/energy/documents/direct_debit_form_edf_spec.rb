@@ -11,22 +11,23 @@ RSpec.describe Energy::Documents::DirectDebitFormEdf, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation) }
   let(:energy_electricity_meter) { create(:energy_electricity_meter, :with_valid_data, onboarding_case_organisation:) }
 
-  let(:fields) { service.pdftk.get_fields(service.output_pdf_file) }
+  let(:pdftk) { SpecSupport::FakePdfForms.new }
+  let(:fields) { pdftk.get_fields(service.output_pdf_file) }
   let(:values) { fields.map(&:value).compact }
   let(:county) { "Northumberland" }
 
   describe "#call" do
+    before { allow(PdfForms).to receive(:new).and_return(pdftk) }
+
     context "with vat person details" do
       before do
         energy_electricity_meter
         service.call
       end
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
-      end
+      it "passes the expected output values to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
 
-      it "matches the input values with the output pdf" do
         expect(values).to include(support_organisation.name)
 
         expect(fields.find { |f| f.name == "Check Box 2" }.value).to eq "No"

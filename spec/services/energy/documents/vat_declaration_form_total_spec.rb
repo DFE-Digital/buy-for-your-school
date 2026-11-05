@@ -10,8 +10,11 @@ RSpec.describe Energy::Documents::VatDeclarationFormTotal, type: :model do
   let(:flatten) { false }
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, **input_values) }
   let(:meter_type) { :single }
+  let(:pdftk) { SpecSupport::FakePdfForms.new }
 
   describe "#call" do
+    before { allow(PdfForms).to receive(:new).and_return(pdftk) }
+
     let(:input_values) do
       {
         vat_rate: 5,
@@ -38,12 +41,12 @@ RSpec.describe Energy::Documents::VatDeclarationFormTotal, type: :model do
         service.call
       end
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
+      it "passes the output path to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
       end
 
       it "matches the input values with the output pdf" do
-        fields = service.pdftk.get_fields(service.output_pdf_file)
+        fields = pdftk.get_fields(service.output_pdf_file)
         values = fields.map(&:value).compact
 
         expect(values).to include("#{input_values[:vat_lower_rate_percentage]}%")
@@ -70,7 +73,7 @@ RSpec.describe Energy::Documents::VatDeclarationFormTotal, type: :model do
       end
 
       it "includes all mprn numbers (multi)" do
-        fields = service.pdftk.get_fields(service.output_pdf_file)
+        fields = pdftk.get_fields(service.output_pdf_file)
         values = fields.map(&:value).compact
 
         expect(values).to include(gas_meter1.mprn)
@@ -101,12 +104,12 @@ RSpec.describe Energy::Documents::VatDeclarationFormTotal, type: :model do
         service.call
       end
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
+      it "passes the output path to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
       end
 
       it "matches the input values with the output pdf" do
-        fields = service.pdftk.get_fields(service.output_pdf_file)
+        fields = pdftk.get_fields(service.output_pdf_file)
         values = fields.map(&:value).compact
 
         expect(values).to include("#{input_values[:vat_alt_person_first_name]} #{input_values[:vat_alt_person_last_name]}")
@@ -125,12 +128,10 @@ RSpec.describe Energy::Documents::VatDeclarationFormTotal, type: :model do
         service.call
       end
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
-      end
+      it "passes the output path and flatten option to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
 
-      it "fields are flattened" do
-        fields = service.pdftk.get_fields(service.output_pdf_file)
+        fields = pdftk.get_fields(service.output_pdf_file)
         expect(fields.all?(&:flattened?)).to be true
       end
     end

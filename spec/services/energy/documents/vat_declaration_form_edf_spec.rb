@@ -11,11 +11,14 @@ RSpec.describe Energy::Documents::VatDeclarationFormEdf, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, **input_values) }
   let(:energy_electricity_meter) { create(:energy_electricity_meter, :with_valid_data, onboarding_case_organisation:) }
 
-  let(:fields) { service.pdftk.get_fields(service.output_pdf_file) }
+  let(:pdftk) { SpecSupport::FakePdfForms.new }
+  let(:fields) { pdftk.get_fields(service.output_pdf_file) }
   let(:values) { fields.map(&:value).compact }
   let(:county) { "Hertfordshire" }
 
   describe "#call" do
+    before { allow(PdfForms).to receive(:new).and_return(pdftk) }
+
     let(:input_values) do
       {
         vat_rate: 5,
@@ -41,8 +44,8 @@ RSpec.describe Energy::Documents::VatDeclarationFormEdf, type: :model do
         service.call
       end
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
+      it "passes the output path to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
       end
 
       it "matches the input values with the output pdf" do
@@ -110,12 +113,12 @@ RSpec.describe Energy::Documents::VatDeclarationFormEdf, type: :model do
         service.call
       end
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
+      it "passes the output path to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
       end
 
       it "fields are flattened" do
-        fields = service.pdftk.get_fields(service.output_pdf_file)
+        fields = pdftk.get_fields(service.output_pdf_file)
         expect(fields.all?(&:flattened?)).to be true
       end
     end
