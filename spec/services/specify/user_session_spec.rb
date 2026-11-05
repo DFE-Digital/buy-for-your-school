@@ -82,7 +82,10 @@ RSpec.describe UserSession do
     context "when no other session exists for that DfE Sign in user" do
       it "does not delete any pre-existing session data from the Redis session store" do
         fake_session_redis = MockRedis.new
+        fake_session_lookup_redis = MockRedis.new
+
         allow(RedisSessions).to receive(:redis).and_return(fake_session_redis)
+        allow(RedisSessionLookup).to receive(:redis).and_return(fake_session_lookup_redis)
         expect(fake_session_redis).not_to receive(:del)
 
         user_session.invalidate_other_user_sessions(auth: omniauth_hash)
