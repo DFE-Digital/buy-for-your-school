@@ -60,6 +60,9 @@ require_relative "../lib/microsoft_graph/microsoft_graph"
 require_relative "../lib/clamav_rest/clamav_rest"
 
 RSpec.configure do |config|
+  # The fork bisect runner segfaults while opening PostgreSQL connections.
+  config.bisect_runner = :shell
+
   # rspec-expectations config goes here. You can use an alternate
   # assertion/expectation library such as wrong or the stdlib/minitest
   # assertions if you prefer.
