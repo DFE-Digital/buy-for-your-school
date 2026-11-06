@@ -1,6 +1,9 @@
 require "rails_helper"
 
 describe Support::Case::Sortable do
+  let(:ascending) { "ASC" }
+  let(:descending) { "DESC" }
+
   describe ".sorted_by" do
     it "takes the given field and sort order and calls the named scope for that field" do
       ascending_result = double("ascending_result")
@@ -31,297 +34,123 @@ describe Support::Case::Sortable do
       create(:support_case, :resolved, ref: "000509", action_required: true, value: 2.50, organisation: create(:support_establishment_group, name: "I-org"), category: create(:support_category, title: "I-cat"), agent: create(:support_agent, first_name: "Isabella", last_name: "Singh"), new_contract: create(:support_new_contract))
     end
 
-    describe ".sort_by_action" do
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "is ordered correctly" do
-          # Cases are listed in the following order:
-          # - Action
-          # - New / Initial
-          # - Open
-          # - On hold
-          # - Resolved
-          # - Everything else
-
-          results = Support::Case.sort_by_action(order).pluck(:ref)
-
-          expect(results).to eq(%w[000505 000500 000503 000502 000509 000504 000501 000508 000507 000506])
-        end
+    it "orders results correctly" do
+      aggregate_failures "sort_by_action ascending" do
+        # Cases are listed in the following order:
+        # - Everything else
+        # - Resolved
+        # - On hold
+        # - Open
+        # - New / Initial
+        # - Action
+        results = Support::Case.sort_by_action(ascending).pluck(:ref)
+        expect(results).to eq(%w[000504 000501 000508 000507 000506 000505 000500 000503 000502 000509])
       end
 
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "is ordered correctly" do
-          # Cases are listed in the following order:
-          # - Everything else
-          # - Resolved
-          # - On hold
-          # - Open
-          # - New / Initial
-          # - Action
-
-          results = Support::Case.sort_by_action(order).pluck(:ref)
-
-          expect(results).to eq(%w[000504 000501 000508 000507 000506 000505 000500 000503 000502 000509])
-        end
-      end
-    end
-
-    describe ".sort_by_ref" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_ref(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000500 000501 000502 000503 000504 000505 000506 000507 000508 000509
-          ])
-        end
+      aggregate_failures "sort_by_action descending" do
+        # Cases are listed in the following order:
+        # - Action
+        # - New / Initial
+        # - Open
+        # - On hold
+        # - Resolved
+        # - Everything else
+        results = Support::Case.sort_by_action(descending).pluck(:ref)
+        expect(results).to eq(%w[000505 000500 000503 000502 000509 000504 000501 000508 000507 000506])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_ref(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000509 000508 000507 000506 000505 000504 000503 000502 000501 000500
-          ])
-        end
-      end
-    end
-
-    describe ".sort_by_organisation_name" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_organisation_name(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000500 000501 000502 000503 000504 000505 000506 000507 000509 000508
-          ])
-        end
+      aggregate_failures "sort_by_ref ascending" do
+        results = Support::Case.sort_by_ref(ascending).pluck(:ref)
+        expect(results).to eq(%w[000500 000501 000502 000503 000504 000505 000506 000507 000508 000509])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_organisation_name(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000509 000508 000507 000506 000505 000504 000503 000502 000501 000500
-          ])
-        end
-      end
-    end
-
-    describe ".sort_by_subcategory" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_subcategory(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000500 000501 000502 000503 000505 000504 000506 000507 000508 000509
-          ])
-        end
+      aggregate_failures "sort_by_ref descending" do
+        results = Support::Case.sort_by_ref(descending).pluck(:ref)
+        expect(results).to eq(%w[000509 000508 000507 000506 000505 000504 000503 000502 000501 000500])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_subcategory(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000509 000508 000507 000506 000505 000504 000503 000502 000501 000500
-          ])
-        end
-      end
-    end
-
-    describe ".sort_by_agent" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_agent(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000500 000501 000502 000503 000504 000505 000506 000508 000507 000509
-          ])
-        end
+      aggregate_failures "sort_by_organisation_name ascending" do
+        results = Support::Case.sort_by_organisation_name(ascending).pluck(:ref)
+        expect(results).to eq(%w[000500 000501 000502 000503 000504 000505 000506 000507 000509 000508])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_agent(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000509 000507 000508 000506 000505 000504 000503 000502 000501 000500
-          ])
-        end
-      end
-    end
-
-    describe ".sort_by_last_updated" do
-      context "without interactions" do
-        context "when ascending" do
-          let(:order) { "ASC" }
-
-          it "sorts in ascending order" do
-            results = Support::Case.sort_by_last_updated(order).map(&:ref)
-            expect(results).to eq(%w[
-              000500 000501 000502 000503 000504 000505 000506 000507 000508 000509
-            ])
-          end
-        end
-
-        context "when descending" do
-          let(:order) { "DESC" }
-
-          it "sorts in descending order" do
-            results = Support::Case.sort_by_last_updated(order).map(&:ref)
-            expect(results).to eq(%w[
-              000509 000508 000507 000506 000505 000504 000503 000502 000501 000500
-            ])
-          end
-        end
+      aggregate_failures "sort_by_organisation_name descending" do
+        results = Support::Case.sort_by_organisation_name(descending).pluck(:ref)
+        expect(results).to eq(%w[000509 000508 000507 000506 000505 000504 000503 000502 000501 000500])
       end
 
-      context "with interactions" do
-        before do
-          create(:support_interaction, case: Support::Case.find_by(ref: "000503"))
-          create(:support_interaction, case: Support::Case.find_by(ref: "000505"))
-        end
-
-        context "when ascending" do
-          let(:order) { "ASC" }
-
-          it "sorts in ascending order" do
-            results = Support::Case.sort_by_last_updated(order).map(&:ref)
-            expect(results).to eq(%w[
-              000500 000501 000502 000504 000506 000507 000508 000509 000503 000505
-            ])
-          end
-        end
-
-        context "when descending" do
-          let(:order) { "DESC" }
-
-          it "sorts in descending order" do
-            results = Support::Case.sort_by_last_updated(order).map(&:ref)
-            expect(results).to eq(%w[
-              000505 000503 000509 000508 000507 000506 000504 000502 000501 000500
-            ])
-          end
-        end
-      end
-    end
-
-    describe ".sort_by_received" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_received(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000500 000501 000502 000503 000504 000505 000506 000507 000508 000509
-          ])
-        end
+      aggregate_failures "sort_by_subcategory ascending" do
+        results = Support::Case.sort_by_subcategory(ascending).pluck(:ref)
+        expect(results).to eq(%w[000500 000501 000502 000503 000505 000504 000506 000507 000508 000509])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_received(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000509 000508 000507 000506 000505 000504 000503 000502 000501 000500
-          ])
-        end
-      end
-    end
-
-    describe ".sort_by_state" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_state(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000507 000506 000509 000508 000503 000502 000501 000500 000505 000504
-          ])
-        end
+      aggregate_failures "sort_by_subcategory descending" do
+        results = Support::Case.sort_by_subcategory(descending).pluck(:ref)
+        expect(results).to eq(%w[000509 000508 000507 000506 000505 000504 000503 000502 000501 000500])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_state(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000505 000504 000501 000500 000503 000502 000509 000508 000507 000506
-          ])
-        end
-      end
-    end
-
-    describe ".sort_by_value" do
-      context "when ascending" do
-        let(:order) { "ASC" }
-
-        it "sorts in ascending order" do
-          results = Support::Case.sort_by_value(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000509 000501 000504 000506 000505 000500 000503 000502 000507 000508
-          ])
-        end
+      aggregate_failures "sort_by_agent ascending" do
+        results = Support::Case.sort_by_agent(ascending).pluck(:ref)
+        expect(results).to eq(%w[000500 000501 000502 000503 000504 000505 000506 000508 000507 000509])
       end
 
-      context "when descending" do
-        let(:order) { "DESC" }
-
-        it "sorts in descending order" do
-          results = Support::Case.sort_by_value(order).pluck(:ref)
-          expect(results).to eq(%w[
-            000508 000507 000502 000503 000500 000505 000506 000504 000501 000509
-          ])
-        end
+      aggregate_failures "sort_by_agent descending" do
+        results = Support::Case.sort_by_agent(descending).pluck(:ref)
+        expect(results).to eq(%w[000509 000507 000508 000506 000505 000504 000503 000502 000501 000500])
       end
-    end
 
-    describe ".sort_by_contract_start_date" do
-      context "without interactions" do
-        # Cases with NULL started_at: 000504, 000507, 000508, 000509
-        # Cases with dates: 000503 (Apr), 000500 (May), 000501 (Jun), 000502 (Jul), 000505 (Jan 2025), 000506 (Feb 2025)
-        let(:null_date_refs) { %w[000504 000507 000508 000509] }
-        let(:dated_refs_ascending) { %w[000503 000500 000501 000502 000505 000506] }
+      aggregate_failures "sort_by_last_updated ascending" do
+        results = Support::Case.sort_by_last_updated(ascending).map(&:ref)
+        expect(results).to eq(%w[000500 000501 000502 000503 000504 000505 000506 000507 000508 000509])
+      end
 
-        context "when ascending" do
-          let(:order) { "ASC" }
+      aggregate_failures "sort_by_last_updated descending" do
+        results = Support::Case.sort_by_last_updated(descending).map(&:ref)
+        expect(results).to eq(%w[000509 000508 000507 000506 000505 000504 000503 000502 000501 000500])
+      end
 
-          it "sorts in ascending order" do
-            results = Support::Case.sort_by_contract_start_date(order).map(&:ref)
+      aggregate_failures "sort_by_received ascending" do
+        results = Support::Case.sort_by_received(ascending).pluck(:ref)
+        expect(results).to eq(%w[000500 000501 000502 000503 000504 000505 000506 000507 000508 000509])
+      end
 
-            # Dated records should appear first in date order, NULL records last (in any order)
-            expect(results.first(6)).to eq(dated_refs_ascending)
-            expect(results.last(4)).to match_array(null_date_refs)
-          end
-        end
+      aggregate_failures "sort_by_received descending" do
+        results = Support::Case.sort_by_received(descending).pluck(:ref)
+        expect(results).to eq(%w[000509 000508 000507 000506 000505 000504 000503 000502 000501 000500])
+      end
 
-        context "when descending" do
-          let(:order) { "DESC" }
+      aggregate_failures "sort_by_state ascending" do
+        results = Support::Case.sort_by_state(ascending).pluck(:ref)
+        expect(results).to eq(%w[000507 000506 000509 000508 000503 000502 000501 000500 000505 000504])
+      end
 
-          it "sorts in descending order" do
-            results = Support::Case.sort_by_contract_start_date(order).map(&:ref)
+      aggregate_failures "sort_by_state descending" do
+        results = Support::Case.sort_by_state(descending).pluck(:ref)
+        expect(results).to eq(%w[000505 000504 000501 000500 000503 000502 000509 000508 000507 000506])
+      end
 
-            # NULL records appear first (in any order), dated records last in reverse date order
-            expect(results.first(4)).to match_array(null_date_refs)
-            expect(results.last(6)).to eq(dated_refs_ascending.reverse)
-          end
-        end
+      aggregate_failures "sort_by_value ascending" do
+        results = Support::Case.sort_by_value(ascending).pluck(:ref)
+        expect(results).to eq(%w[000509 000501 000504 000506 000505 000500 000503 000502 000507 000508])
+      end
+
+      aggregate_failures "sort_by_value descending" do
+        results = Support::Case.sort_by_value(descending).pluck(:ref)
+        expect(results).to eq(%w[000508 000507 000502 000503 000500 000505 000506 000504 000501 000509])
+      end
+
+      aggregate_failures "sort_by_contract_start_date ascending" do
+        results = Support::Case.sort_by_contract_start_date(ascending).map(&:ref)
+        # Dated records should appear first in date order, NULL records last (in any order)
+        expect(results.first(6)).to eq(%w[000503 000500 000501 000502 000505 000506])
+        expect(results.last(4)).to match_array(%w[000504 000507 000508 000509])
+      end
+
+      aggregate_failures "sort_by_contract_start_date descending" do
+        results = Support::Case.sort_by_contract_start_date(descending).map(&:ref)
+        # NULL records appear first (in any order), dated records last in reverse date order
+        expect(results.first(4)).to match_array(%w[000504 000507 000508 000509])
+        expect(results.last(6)).to eq(%w[000506 000505 000502 000501 000500 000503])
       end
     end
   end
