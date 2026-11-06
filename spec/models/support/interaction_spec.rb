@@ -1,5 +1,5 @@
 RSpec.describe Support::Interaction, type: :model do
-  subject(:interaction) { create(:support_interaction, trait) }
+  subject(:interaction) { build(:support_interaction, trait) }
 
   let(:trait) { :note }
 
