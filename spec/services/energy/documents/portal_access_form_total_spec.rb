@@ -10,7 +10,7 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: organisation, **input_values) }
   let(:energy_gas_meter) { create(:energy_gas_meter, :with_valid_data, onboarding_case_organisation:, **gas_meter_values) }
 
-  let(:workbook) { instance_double(RubyXL::Workbook, write: nil) }
+  let(:workbook) { instance_double(RubyXL::Workbook, write: nil, worksheets: [worksheet]) }
   let(:worksheet) { SpecSupport::FakeXlsxWorksheet.new }
   let(:starting_row) { Energy::Documents::PortalAccessFormTotal::STARTING_ROW_NUMBER }
 
@@ -29,9 +29,8 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
   end
 
   describe "#call" do
-    def stub_workbook_and_worksheet
-      allow(service).to receive(:workbook).and_return(workbook)
-      allow(service).to receive(:worksheet).and_return(worksheet)
+    def stub_xlsx_template_parser
+      allow(RubyXL::Parser).to receive(:parse).and_return(workbook)
     end
 
     let(:input_values) do
@@ -49,7 +48,7 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
     describe "creates site addition details on XL document" do
       before do
         energy_gas_meter
-        stub_workbook_and_worksheet
+        stub_xlsx_template_parser
         service.call
       end
 
@@ -75,7 +74,7 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
     describe "single meter" do
       before do
         energy_gas_meter
-        stub_workbook_and_worksheet
+        stub_xlsx_template_parser
         service.call
       end
 
@@ -101,7 +100,7 @@ RSpec.describe Energy::Documents::PortalAccessFormTotal, type: :model do
         before do
           gas_meter1
           gas_meter2
-          stub_workbook_and_worksheet
+          stub_xlsx_template_parser
           service.call
         end
 
