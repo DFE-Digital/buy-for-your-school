@@ -10,7 +10,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, **input_values) }
   let(:energy_gas_meter) { create(:energy_gas_meter, :with_valid_data, onboarding_case_organisation:, **gas_meter_values) }
 
-  let(:workbook) { instance_double(RubyXL::Workbook, write: nil) }
+  let(:workbook) { instance_double(RubyXL::Workbook, write: nil, worksheets: [worksheet]) }
   let(:worksheet) { SpecSupport::FakeXlsxWorksheet.new }
   let(:starting_row) { Energy::Documents::SiteAdditionFormTotal::STARTING_ROW_NUMBER }
 
@@ -29,9 +29,8 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
   end
 
   describe "#call" do
-    def stub_workbook_and_worksheet
-      allow(service).to receive(:workbook).and_return(workbook)
-      allow(service).to receive(:worksheet).and_return(worksheet)
+    def stub_xlsx_template_parser
+      allow(RubyXL::Parser).to receive(:parse).and_return(workbook)
     end
 
     let(:input_values) do
@@ -57,7 +56,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
 
     it "creates site addition details for a single meter" do
       energy_gas_meter
-      stub_workbook_and_worksheet
+      stub_xlsx_template_parser
       expect(workbook).to receive(:write).with(service.output_file_xl)
       service.call
 
@@ -121,7 +120,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
 
       it "matches gas supplier name" do
         energy_gas_meter
-        stub_workbook_and_worksheet
+        stub_xlsx_template_parser
         service.call
 
         expect(worksheet[starting_row][38].value).to eq("Other gas supplier")
@@ -137,7 +136,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormTotal, type: :model do
       it "creates site addition details for each meter" do
         gas_meter1
         gas_meter2
-        stub_workbook_and_worksheet
+        stub_xlsx_template_parser
         service.call
 
         first_row = worksheet[starting_row]
