@@ -1,5 +1,5 @@
 RSpec.describe Support::Case, type: :model do
-  subject(:support_case) { create(:support_case) }
+  subject(:support_case) { build(:support_case) }
 
   it { is_expected.to belong_to(:detected_category).class_name("Support::Category").optional }
   it { is_expected.to belong_to(:procurement_stage).class_name("Support::ProcurementStage").optional }
@@ -34,24 +34,25 @@ RSpec.describe Support::Case, type: :model do
   describe "#generate_ref" do
     context "when no cases exist" do
       it "generates a reference starting at 1" do
+        support_case.save!
         expect(support_case.ref).to eql "000001"
       end
 
       it "only generates a reference if none already exists" do
-        support_case.save!
-        expect(support_case.ref).to eql "000001"
+        support_case.update(ref: "999999")
+        expect(support_case.ref).to eql "999999"
       end
     end
 
     context "when cases already exist" do
       before do
-        create_list(:support_case, 10)
+        create_list(:support_case, 2)
       end
 
       let!(:new_case) { create(:support_case) }
 
       it "generates an incrementing reference" do
-        expect(new_case.ref).to eql "000011"
+        expect(new_case.ref).to eql "000003"
       end
     end
   end
@@ -124,21 +125,23 @@ RSpec.describe Support::Case, type: :model do
         electricity_meter
       end
 
-      it "finds case by mprn (gas meter)" do
-        results = described_class.by_mpan_or_mprn(mprn)
-        expect(results).to include(support_case)
-        expect(results).not_to include(support_case2)
-      end
+      it "finds case" do
+        aggregate_failures "by mprn (gas meter)" do
+          results = described_class.by_mpan_or_mprn(mprn)
+          expect(results).to include(support_case)
+          expect(results).not_to include(support_case2)
+        end
 
-      it "finds case by mpan (electricity meter)" do
-        results = described_class.by_mpan_or_mprn(mpan)
-        expect(results).to include(support_case)
-        expect(results).not_to include(support_case2)
-      end
+        aggregate_failures "by mpan (electricity meter)" do
+          results = described_class.by_mpan_or_mprn(mpan)
+          expect(results).to include(support_case)
+          expect(results).not_to include(support_case2)
+        end
 
-      it "returns empty when term doesn't match" do
-        results = described_class.by_mpan_or_mprn("000000000")
-        expect(results).to be_empty
+        aggregate_failures "unless term doesn't match" do
+          results = described_class.by_mpan_or_mprn("000000000")
+          expect(results).to be_empty
+        end
       end
     end
   end
