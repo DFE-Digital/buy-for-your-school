@@ -70,6 +70,14 @@ module Support
       establishment_type&.name
     end
 
+    # @return [Support::EstablishmentGroup, nil] the Single Academy Trust this school belongs to
+    def single_academy_trust
+      return if trust_code.blank?
+
+      trust = Support::EstablishmentGroup.find_by(uid: trust_code)
+      trust if trust&.sat?
+    end
+
     def local_authority_legacy
       return unless super
 

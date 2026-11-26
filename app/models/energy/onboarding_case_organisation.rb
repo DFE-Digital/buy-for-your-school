@@ -87,6 +87,16 @@ class Energy::OnboardingCaseOrganisation < ApplicationRecord
     Support::EstablishmentGroup.find_by_uid(onboardable.trust_code) if part_of_a_trust?
   end
 
+  def single_academy_trust
+    onboardable.single_academy_trust if onboardable_type == "Support::Organisation"
+  end
+
+  # For a school in a Single Academy Trust, the SAT is the legal entity (Education Provider)
+  # and the school is the energy supply site.
+  def education_provider
+    single_academy_trust || onboardable
+  end
+
   delegate :name, to: :onboardable
 
   def update_support_case_timestamp
