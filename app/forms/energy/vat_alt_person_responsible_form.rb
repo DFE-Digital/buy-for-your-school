@@ -6,7 +6,7 @@ class Energy::VatAltPersonResponsibleForm < Energy::Form
   option :vat_alt_person_address, Types::Params::Hash, optional: true
 
   def vat_alt_address_options
-    return {} if organisation.trust_code.blank?
+    return {} if organisation.trust_code.blank? || organisation.single_academy_trust
 
     @vat_alt_address_options ||= {
       org_address: {
