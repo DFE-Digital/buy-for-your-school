@@ -6,6 +6,7 @@ module Energy
       def initialize(onboarding_case:)
         @support_case = onboarding_case.support_case
         @organisation = @support_case.organisation
+        @education_provider = @organisation.try(:single_academy_trust) || @organisation
       end
 
       def call
@@ -27,6 +28,7 @@ module Energy
           assigns: {
             support_case: @support_case,
             organisation: @organisation,
+            education_provider: @education_provider,
           },
         )
       end
