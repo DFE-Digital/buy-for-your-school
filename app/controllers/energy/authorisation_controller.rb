@@ -23,7 +23,13 @@ module Energy
     end
 
     def create_onboarding_case
-      Energy::CaseCreatable.create_case(current_user, @support_organisation)
+      Energy::CaseCreatable.create_case(current_user, @support_organisation, selected_trust_type:)
+    end
+
+    # :sat when the user selected the school's Single Academy Trust rather than the school itself
+    def selected_trust_type
+      trust = Support::EstablishmentGroup.find_by(uid: params[:trust_uid]) if params[:trust_uid].present?
+      :sat if trust&.sat? && trust.uid == @support_organisation.trust_code
     end
 
     def check_active_onboarding_case

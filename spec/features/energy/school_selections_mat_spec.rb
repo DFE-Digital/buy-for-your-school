@@ -43,7 +43,7 @@ describe "School selection for trusts", :js do
       it "continues the digital journey for the SAT school" do
         select_organisation("New Academy Trust")
 
-        expect(page).to have_current_path(school_type_energy_authorisation_path(id: sat_school.urn, type: "single"))
+        expect(page).to have_current_path(school_type_energy_authorisation_path(id: sat_school.urn, type: "single", trust_uid: sat.uid))
         expect(page).to have_text("Are you authorised to switch energy suppliers for these schools?")
       end
     end

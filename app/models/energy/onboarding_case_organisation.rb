@@ -9,6 +9,10 @@ class Energy::OnboardingCaseOrganisation < ApplicationRecord
   #   3. A trust itself          --> polymorphic association to Support::EstablishmentGroup
   belongs_to :onboardable, polymorphic: true
 
+  # The type of trust the user selected at the start of the journey (the school is still the onboardable).
+  # Nil when the user selected a school.
+  enum :selected_trust_type, { sat: 0, mat: 1 }, prefix: true
+
   has_many :gas_meters, class_name: "Energy::GasMeter", foreign_key: "energy_onboarding_case_organisation_id"
   has_many :electricity_meters, class_name: "Energy::ElectricityMeter", foreign_key: "energy_onboarding_case_organisation_id"
 

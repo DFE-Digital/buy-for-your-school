@@ -20,7 +20,7 @@ module Energy
         when "uid"
           # User has selected a trust: a SAT continues with its school, a MAT is directed to register interest
           if (sat_school_urn = single_academy_trust_school_urn(id))
-            redirect_to school_type_energy_authorisation_path(id: sat_school_urn, type: "single")
+            redirect_to school_type_energy_authorisation_path(id: sat_school_urn, type: "single", trust_uid: id)
           else
             redirect_to energy_service_availability_path(id:)
           end
