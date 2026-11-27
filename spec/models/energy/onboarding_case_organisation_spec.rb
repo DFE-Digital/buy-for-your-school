@@ -80,4 +80,26 @@ RSpec.describe Energy::OnboardingCaseOrganisation, type: :model do
       end
     end
   end
+
+  describe "#display_name" do
+    let(:sat) { create(:support_establishment_group, name: "Sunny Single Academy Trust", establishment_group_type: create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE)) }
+    let(:school) { create(:support_organisation, name: "Sunny Primary School", trust_code: sat.uid) }
+    let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: school, selected_trust_type:) }
+
+    context "when the user selected the SAT" do
+      let(:selected_trust_type) { :sat }
+
+      it "is the SAT name" do
+        expect(onboarding_case_organisation.display_name).to eq("Sunny Single Academy Trust")
+      end
+    end
+
+    context "when the user selected the school" do
+      let(:selected_trust_type) { nil }
+
+      it "is the school name" do
+        expect(onboarding_case_organisation.display_name).to eq("Sunny Primary School")
+      end
+    end
+  end
 end

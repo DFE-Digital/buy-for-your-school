@@ -2,7 +2,7 @@
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-        <p class="govuk-caption-l"><%= @support_organisation.name%></p>
+        <p class="govuk-caption-l"><%= @display_name %></p>
         <h1 class="govuk-heading-l"><%= I18n.t("energy.authorisation.heading") %></h1>
         <ul class="govuk-list govuk-list--bullet">
             <% if params[:type] == 'mat'%>
@@ -10,7 +10,7 @@
                     <li><%= school.name%></li>
                 <% end %>
             <% else %>
-                <li><%= @support_organisation.name%></li>
+                <li><%= @display_name %></li>
             <% end %>
         </ul>
 

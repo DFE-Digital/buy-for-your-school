@@ -5,7 +5,9 @@ module Energy
     before_action :check_active_onboarding_case
     before_action { @back_url = energy_school_selection_path }
 
-    def show; end
+    def show
+      @display_name = selected_sat&.name || @support_organisation.name
+    end
 
     def update
       return unless params[:type] == "single"
@@ -26,10 +28,14 @@ module Energy
       Energy::CaseCreatable.create_case(current_user, @support_organisation, selected_trust_type:)
     end
 
-    # :sat when the user selected the school's Single Academy Trust rather than the school itself
     def selected_trust_type
+      :sat if selected_sat
+    end
+
+    # The school's Single Academy Trust, when the user selected the SAT rather than the school itself
+    def selected_sat
       trust = Support::EstablishmentGroup.find_by(uid: params[:trust_uid]) if params[:trust_uid].present?
-      :sat if trust&.sat? && trust.uid == @support_organisation.trust_code
+      trust if trust&.sat? && trust.uid == @support_organisation.trust_code
     end
 
     def check_active_onboarding_case
