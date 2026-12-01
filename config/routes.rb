@@ -477,18 +477,28 @@ Rails.application.routes.draw do
   get "/energy/authorisation/:id/:type", to: "energy/authorisation#show", as: "school_type_energy_authorisation"
   patch "/energy/authorisation/:id/:type", to: "energy/authorisation#update"
 
-  # rubocop:disable Layout/SpaceInsideArrayPercentLiteral
   # Case level
   [
-    #  Slug (0)                 Controller (1)                Helper name (2)
-    %w[which-energy-supply      switch_energies               energy_case_switch_energy], # FIXME: Should be org level
-    %w[gas-contract             gas_suppliers                 energy_case_gas_supplier], # FIXME: Should be org level
-    %w[electricity-contract     electric_suppliers            energy_case_electric_supplier], # FIXME: Should be org level
-    %w[task-list                tasks                         energy_case_tasks],
-    %w[letter-of-authority      letter_of_authorisations      energy_case_letter_of_authorisation],
-  ].each do |vals|
-    get "/energy/#{vals[0]}/:case_id", to: "energy/#{vals[1]}#show", as: vals[2]
-    patch "/energy/#{vals[0]}/:case_id", to: "energy/#{vals[1]}#update"
+    {
+      slug: "which-energy-supply",
+      controller: "switch_energies",
+      helper: "energy_case_switch_energy", # FIXME: Should be org level
+    },
+    {
+      slug: "gas-contract",
+      controller: "gas_suppliers",
+      helper: "energy_case_gas_supplier", # FIXME: Should be org level
+    },
+    {
+      slug: "electricity-contract",
+      controller: "electric_suppliers",
+      helper: "energy_case_electric_supplier", # FIXME: Should be org level
+    },
+    { slug: "task-list", controller: "tasks", helper: "energy_case_tasks" },
+    { slug: "letter-of-authority", controller: "letter_of_authorisations", helper: "energy_case_letter_of_authorisation" },
+  ].each do |route|
+    get "/energy/#{route[:slug]}/:case_id", to: "energy/#{route[:controller]}#show", as: route[:helper]
+    patch "/energy/#{route[:slug]}/:case_id", to: "energy/#{route[:controller]}#update"
   end
 
   get "/energy/check-answers/:case_id", to: "energy/check_your_answers#show", as: "energy_case_check_your_answers"
@@ -496,37 +506,34 @@ Rails.application.routes.draw do
 
   # Org level
   [
-    #  Slug (0)                 Controller (1)                Helper name (2)
-    %w[gas-multi-single         gas_single_multis             energy_case_org_gas_single_multi],
-    %w[gas-bill                 gas_bill_consolidations       energy_case_org_gas_bill_consolidation],
-    %w[electricity-multi-single electricity_meter_types       energy_case_org_electricity_meter_type],
-    %w[electricity-bill         electric_bill_consolidations  energy_case_org_electric_bill_consolidation],
-    %w[site-contact             site_contact_details          energy_case_org_site_contact_details],
-    %w[vat-rate                 vat_rate_charges              energy_case_org_vat_rate_charge],
-    %w[vat-contact              vat_person_responsibles       energy_case_org_vat_person_responsible],
-    %w[vat-contact-manual       vat_alt_person_responsibles   energy_case_org_vat_alt_person_responsible],
-    %w[vat-certificate          vat_certificates              energy_case_org_vat_certificate],
-    %w[billing-preferences      billing_preferences           energy_case_org_billing_preferences],
-    %w[billing-address          billing_address_confirmations energy_case_org_billing_address_confirmation],
-  ].each do |vals|
-    get "/energy/#{vals[0]}/:case_id/:org_id", to: "energy/#{vals[1]}#show", as: vals[2]
-    patch "/energy/#{vals[0]}/:case_id/:org_id", to: "energy/#{vals[1]}#update"
+    { slug: "gas-multi-single", controller: "gas_single_multis", helper: "energy_case_org_gas_single_multi" },
+    { slug: "gas-bill", controller: "gas_bill_consolidations", helper: "energy_case_org_gas_bill_consolidation" },
+    { slug: "electricity-multi-single", controller: "electricity_meter_types", helper: "energy_case_org_electricity_meter_type" },
+    { slug: "electricity-bill", controller: "electric_bill_consolidations", helper: "energy_case_org_electric_bill_consolidation" },
+    { slug: "site-contact", controller: "site_contact_details", helper: "energy_case_org_site_contact_details" },
+    { slug: "vat-rate", controller: "vat_rate_charges", helper: "energy_case_org_vat_rate_charge" },
+    { slug: "vat-contact", controller: "vat_person_responsibles", helper: "energy_case_org_vat_person_responsible" },
+    { slug: "vat-contact-manual", controller: "vat_alt_person_responsibles", helper: "energy_case_org_vat_alt_person_responsible" },
+    { slug: "vat-certificate", controller: "vat_certificates", helper: "energy_case_org_vat_certificate" },
+    { slug: "billing-preferences", controller: "billing_preferences", helper: "energy_case_org_billing_preferences" },
+    { slug: "billing-address", controller: "billing_address_confirmations", helper: "energy_case_org_billing_address_confirmation" },
+  ].each do |route|
+    get "/energy/#{route[:slug]}/:case_id/:org_id", to: "energy/#{route[:controller]}#show", as: route[:helper]
+    patch "/energy/#{route[:slug]}/:case_id/:org_id", to: "energy/#{route[:controller]}#update"
   end
 
   # Meter level
   [
-    #  Slug (0)          ID name (1) Controller (2)    Helper name root (3)
-    %w[gas-meter         mprn        gas_meter         gas_meter],
-    %w[electricity-meter mpan        electricity_meter electricity_meter],
-  ].each do |vals|
-    get "/energy/#{vals[0]}/:case_id/:org_id", to: "energy/#{vals[2]}#new", as: "new_energy_case_org_#{vals[3]}"
-    get "/energy/#{vals[0]}-summary/:case_id/:org_id", to: "energy/#{vals[2]}#index", as: "energy_case_org_#{vals[3]}_index"
-    post "/energy/#{vals[0]}-summary/:case_id/:org_id", to: "energy/#{vals[2]}#create" # FIXME: -summary?
-    get "/energy/#{vals[0]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#edit", as: "edit_energy_case_org_#{vals[3]}"
-    patch "/energy/#{vals[0]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#update", as: "energy_case_org_#{vals[3]}"
-    delete "/energy/remove-#{vals[1]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#destroy", as: "delete_energy_case_org_#{vals[3]}"
+    { slug: "gas-meter", id_name: "mprn", controller: "gas_meter", helper: "gas_meter" },
+    { slug: "electricity-meter", id_name: "mpan", controller: "electricity_meter", helper: "electricity_meter" },
+  ].each do |route|
+    get "/energy/#{route[:slug]}/:case_id/:org_id", to: "energy/#{route[:controller]}#new", as: "new_energy_case_org_#{route[:helper]}"
+    get "/energy/#{route[:slug]}-summary/:case_id/:org_id", to: "energy/#{route[:controller]}#index", as: "energy_case_org_#{route[:helper]}_index"
+    post "/energy/#{route[:slug]}-summary/:case_id/:org_id", to: "energy/#{route[:controller]}#create" # FIXME: -summary?
+    get "/energy/#{route[:slug]}/:case_id/:org_id/:id", to: "energy/#{route[:controller]}#edit", as: "edit_energy_case_org_#{route[:helper]}"
+    patch "/energy/#{route[:slug]}/:case_id/:org_id/:id", to: "energy/#{route[:controller]}#update", as: "energy_case_org_#{route[:helper]}"
+    delete "/energy/remove-#{route[:id_name]}/:case_id/:org_id/:id", to: "energy/#{route[:controller]}#destroy", as: "delete_energy_case_org_#{route[:helper]}"
   end
-  # rubocop:enable Layout/SpaceInsideArrayPercentLiteral
 
   # Temporary local gas price PDF previews using the sample pricing fixtures
   if Rails.env.development?
