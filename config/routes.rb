@@ -111,7 +111,7 @@ Rails.application.routes.draw do
         resource :message, only: %i[edit update], as: :framework_request_message
         resource :category, only: [], as: :framework_request_category do
           get "edit/(*category_path)", to: "categories#edit", as: "edit"
-          patch "(*category_path)", to: "categories#update", as: ""
+          patch "(*category_path)", to: "categories#update", as: "/"
         end
         resource :contract_length, only: %i[edit update], as: :framework_request_contract_length
         resource :contract_start_date, only: %i[edit update], as: :framework_request_contract_start_date
@@ -446,7 +446,7 @@ Rails.application.routes.draw do
   get "/procurement-support", to: "pages#show", as: :framework_requests, defaults: { slug: "procurement-support" }
 
   scope "/energy/register-your-interest", module: "energy/register_your_interests", as: "energy_register_your_interest" do
-    get "/", to: "names#index", as: ""
+    get "/", to: "names#index", as: "/"
     post "/", to: "names#create"
     get "/email", to: "emails#index", as: "email"
     post "/email", to: "emails#create"
@@ -547,23 +547,35 @@ Rails.application.routes.draw do
   namespace :cec do
     root to: "onboarding_cases#index"
     resources :onboarding_cases, only: %i[index show]
-    get "cases/find-a-case/new", to: "/support/cases/searches#new", as: :case_search_new
-    get "cases/find-a-case", to: "/support/cases/searches#index", as: :case_search_index
+    scope path: "cases/find-a-case", controller: "/support/cases/searches" do
+      get "new", action: :new, as: :case_search_new
+      get "/", action: :index, as: :case_search_index
+    end
 
     get "notifications", to: "/support/notifications#index", as: :notifications
     post "notifications/mark_all_read", to: "/support/notifications/mark_all_reads#create", as: :notifications_mark_all_read
     post "notifications/:notification_id/read", to: "/support/notifications/reads#create", as: :notification_read
     delete "notifications/:notification_id/read", to: "/support/notifications/reads#destroy", as: :destroy_notification_read
-    post "management/agents", to: "/support/management/agents#create", as: :management_agents
-    patch "management/agents/:id", to: "/support/management/agents#update", as: :management_agent
+
+    scope path: "management/agents", controller: "/support/management/agents" do
+      post "/", action: :create, as: :management_agents
+      patch ":id", action: :update, as: :management_agent
+    end
+
     patch "email_read_status/:email_id", to: "/support/email_read_status#update", as: :email_read_status
-    post "management/email_templates", to: "/support/management/email_templates#create", as: :management_email_templates
-    get "management/email_templates", to: "/support/management/email_templates#index", as: :management_email_templates_index
-    get "management/email_templates/new", to: "/support/management/email_templates#new", as: :new_management_email_template
-    get "management/email_templates/:id/edit", to: "/support/management/email_templates#edit", as: :edit_management_email_template
-    patch "management/email_templates/:id", to: "/support/management/email_templates#update", as: :update_management_email_template
-    delete "management/email_templates/:id", to: "/support/management/email_templates#destroy", as: :delete_management_email_template
-    get "management/email_template_groups/subgroups/(:group_id)", to: "/support/management/email_template_groups#subgroups", as: :subgroups_management_email_template_groups
+
+    scope path: "management/email_templates", controller: "/support/management/email_templates" do
+      post "/", action: :create, as: :management_email_templates
+      get "/", action: :index, as: :management_email_templates_index
+      get "new", action: :new, as: :new_management_email_template
+      get ":id/edit", action: :edit, as: :edit_management_email_template
+      patch ":id", action: :update, as: :update_management_email_template
+      delete ":id", action: :destroy, as: :delete_management_email_template
+    end
+
+    scope path: "management/email_template_groups", controller: "/support/management/email_template_groups" do
+      get "subgroups/(:group_id)", action: :subgroups, as: :subgroups_management_email_template_groups
+    end
 
     resources :cases, only: %i[index show] do
       scope module: :cases do
@@ -601,7 +613,7 @@ Rails.application.routes.draw do
   # FABS routes
   get "/solutions", to: redirect("/", status: 301)
   resources :categories, only: %i[index show], param: :slug do
-    resources :solutions, only: %i[show], param: :slug, path: ""
+    resources :solutions, only: %i[show], param: :slug, path: "/"
   end
   resources :solutions, only: %i[show], param: :slug
 
