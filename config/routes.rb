@@ -61,80 +61,40 @@ Rails.application.routes.draw do
       collection do
         post "/start", to: "start#create"
 
-        get "/energy_bill", to: "energy_bills#index"
-        post "/energy_bill", to: "energy_bills#create"
+        resources :energy_bills, only: %i[index create], path: "energy_bill"
+        resources :energy_alternatives, only: %i[index create], path: "energy_alternative"
+        resources :sign_in, only: %i[index create]
+        resources :confirm_sign_in, only: %i[index create]
+        resources :select_organisations, only: %i[index create], path: "select_organisation"
+        resources :organisation_types, only: %i[index create], path: "organisation_type"
+        resources :search_for_organisations, only: %i[index create], path: "search_for_organisation"
+        resources :confirm_organisations, only: %i[index create], path: "confirm_organisation"
+        resources :school_pickers, only: %i[index create], path: "school_picker"
+        resources :confirm_schools, only: %i[index create]
+        resources :names, only: %i[index create], path: "name"
+        resources :emails, only: %i[index create], path: "email"
 
-        get "/energy_alternative", to: "energy_alternatives#index"
-        post "/energy_alternative", to: "energy_alternatives#create"
-
-        get "/sign_in", to: "sign_in#index"
-        post "/sign_in", to: "sign_in#create"
-
-        get "/confirm_sign_in", to: "confirm_sign_in#index"
-        post "/confirm_sign_in", to: "confirm_sign_in#create"
-
-        get "/select_organisation", to: "select_organisations#index"
-        post "/select_organisation", to: "select_organisations#create"
-
-        get "/organisation_type", to: "organisation_types#index"
-        post "/organisation_type", to: "organisation_types#create"
-
-        get "/search_for_organisation", to: "search_for_organisations#index"
-        post "/search_for_organisation", to: "search_for_organisations#create"
-
-        get "/confirm_organisation", to: "confirm_organisations#index"
-        post "/confirm_organisation", to: "confirm_organisations#create"
-
-        get "/school_picker", to: "school_pickers#index"
-        post "/school_picker", to: "school_pickers#create"
-
-        get "/confirm_schools", to: "confirm_schools#index"
-        post "/confirm_schools", to: "confirm_schools#create"
-
-        get "/name", to: "names#index"
-        post "/name", to: "names#create"
-
-        get "/email", to: "emails#index"
-        post "/email", to: "emails#create"
-
-        get "/bill_uploads", to: "bill_uploads#index"
-        post "/bill_uploads", to: "bill_uploads#create"
+        resources :bill_uploads, only: %i[index create]
         get "(:id)/bill_uploads/list", to: "bill_uploads#list", as: "list_bill_uploads"
         post "(:id)/bill_uploads/upload", to: "bill_uploads#upload", as: "upload_bill_uploads"
         delete "(:id)/bill_uploads/remove", to: "bill_uploads#remove", as: "remove_bill_uploads"
 
-        get "/message", to: "messages#index"
-        post "/message", to: "messages#create"
-
         get "/categories/(*category_path)", to: "categories#index", as: "categories"
         post "/categories/(*category_path)", to: "categories#create"
 
-        get "/contract_length", to: "contract_lengths#index"
-        post "/contract_length", to: "contract_lengths#create"
-
-        get "/contract_start_date", to: "contract_start_dates#index"
-        post "/contract_start_date", to: "contract_start_dates#create"
-
-        get "/same_supplier", to: "same_suppliers#index"
-        post "/same_supplier", to: "same_suppliers#create"
-
-        get "/procurement_amount", to: "procurement_amounts#index"
-        post "/procurement_amount", to: "procurement_amounts#create"
-
-        get "/documents", to: "documents#index"
-        post "/documents", to: "documents#create"
-
-        get "/document_uploads", to: "document_uploads#index"
-        post "/document_uploads", to: "document_uploads#create"
+        resources :messages, only: %i[index create], path: "message"
+        resources :contract_lengths, only: %i[index create], path: "contract_length"
+        resources :contract_start_dates, only: %i[index create], path: "contract_start_date"
+        resources :same_suppliers, only: %i[index create], path: "same_supplier"
+        resources :procurement_amounts, only: %i[index create], path: "procurement_amount"
+        resources :documents, only: %i[index create]
+        resources :document_uploads, only: %i[index create]
         get "(:id)/document_uploads/list", to: "document_uploads#list", as: "list_document_uploads"
         post "(:id)/document_uploads/upload", to: "document_uploads#upload", as: "upload_document_uploads"
         delete "(:id)/document_uploads/remove", to: "document_uploads#remove", as: "remove_document_uploads"
 
-        get "/special_requirements", to: "special_requirements#index"
-        post "/special_requirements", to: "special_requirements#create"
-
-        get "/origin", to: "origins#index"
-        post "/origin", to: "origins#create"
+        resources :special_requirements, only: %i[index create]
+        resources :origins, only: %i[index create], path: "origin"
       end
       member do
         resource :select_organisation, only: %i[edit update], as: :framework_request_select_organisation
