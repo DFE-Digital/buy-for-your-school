@@ -19,13 +19,6 @@ RSpec.describe Zendesk::RegisterYourInterestConfiguration do
       end
     end
 
-    it "raises a clear error when production IDs have not been configured" do
-      ClimateControl.modify(ZENDESK_ENVIRONMENT: "production") do
-        expect { described_class.current }
-          .to raise_error(described_class::ConfigurationError, /Zendesk RYI IDs are not configured for production/)
-      end
-    end
-
     it "rejects an unsupported environment" do
       ClimateControl.modify(ZENDESK_ENVIRONMENT: "development") do
         expect { described_class.current }

@@ -39,14 +39,6 @@ module Zendesk
       configuration = FORM_IDS_BY_ENVIRONMENT[environment]
       raise ConfigurationError, "ZENDESK_ENVIRONMENT must be 'staging' or 'production'" unless configuration
 
-      missing_ids = [:ticket_form_id, *configuration[:field_ids].keys].select do |key|
-        value = key == :ticket_form_id ? configuration[:ticket_form_id] : configuration[:field_ids][key]
-        value.blank?
-      end
-      if missing_ids.any?
-        raise ConfigurationError, "Zendesk RYI IDs are not configured for #{environment}: #{missing_ids.join(', ')}"
-      end
-
       configuration
     end
 
