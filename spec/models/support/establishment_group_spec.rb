@@ -39,4 +39,26 @@ RSpec.describe Support::EstablishmentGroup, type: :model do
       end
     end
   end
+
+  describe ".find_sat_by_uid" do
+    let(:sat_type) { create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE) }
+    let(:mat_type) { create(:support_establishment_group_type, code: Support::EstablishmentGroupType::MAT_CODE) }
+
+    it "returns the establishment group when it is a Single Academy Trust" do
+      sat = create(:support_establishment_group, establishment_group_type: sat_type)
+
+      expect(described_class.find_sat_by_uid(sat.uid)).to eq(sat)
+    end
+
+    it "returns nil when the establishment group is not a Single Academy Trust" do
+      mat = create(:support_establishment_group, establishment_group_type: mat_type)
+
+      expect(described_class.find_sat_by_uid(mat.uid)).to be_nil
+    end
+
+    it "returns nil when the uid is blank or unknown" do
+      expect(described_class.find_sat_by_uid(nil)).to be_nil
+      expect(described_class.find_sat_by_uid("unknown")).to be_nil
+    end
+  end
 end

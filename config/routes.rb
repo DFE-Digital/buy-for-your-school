@@ -509,8 +509,6 @@ Rails.application.routes.draw do
   patch "/energy/which-school-buying-for", to: "energy/school_selections#update"
   get "/energy/school-selection-unavailable(/:id)", to: "energy/service_availability#show", as: "energy_service_availability"
 
-  #  MAT school selection
-
   # Authorisation
   get "/energy/authorisation/:id/:type", to: "energy/authorisation#show", as: "school_type_energy_authorisation"
   patch "/energy/authorisation/:id/:type", to: "energy/authorisation#update"

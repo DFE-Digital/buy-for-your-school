@@ -5,13 +5,7 @@
         <p class="govuk-caption-l"><%= @display_name %></p>
         <h1 class="govuk-heading-l"><%= I18n.t("energy.authorisation.heading") %></h1>
         <ul class="govuk-list govuk-list--bullet">
-            <% if params[:type] == 'mat'%>
-                <% @school_list.each do |school|%>
-                    <li><%= school.name%></li>
-                <% end %>
-            <% else %>
-                <li><%= @display_name %></li>
-            <% end %>
+            <li><%= @display_name %></li>
         </ul>
 
         <div class="govuk-warning-text">

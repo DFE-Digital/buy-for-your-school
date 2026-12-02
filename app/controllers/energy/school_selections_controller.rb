@@ -35,8 +35,8 @@ module Energy
   private
 
     def single_academy_trust_school_urn(uid)
-      trust = Support::EstablishmentGroup.find_by(uid:)
-      return unless trust&.sat?
+      trust = Support::EstablishmentGroup.find_sat_by_uid(uid)
+      return unless trust
 
       schools = trust.organisations.active
       schools.first.urn if schools.one?
