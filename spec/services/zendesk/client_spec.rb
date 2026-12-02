@@ -21,7 +21,7 @@ RSpec.describe Zendesk::Client do
         grant_type: "client_credentials",
         client_id: "APP_ID",
         client_secret: "APP_SECRET",
-        scope: "account_settings:read read write",
+        scope: "read tickets:read tickets:write",
         expires_in: 1_800,
       ))
       .to_return(status: 201, body: { access_token: "ACCESS_TOKEN", expires_in: 1_800 }.to_json)
