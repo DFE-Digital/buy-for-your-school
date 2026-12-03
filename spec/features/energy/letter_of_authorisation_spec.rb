@@ -51,4 +51,15 @@ describe "Letter Of Authorisation Agreement", :js do
     expect(page).not_to have_text("Select all boxes to continue")
     expect(page).not_to have_text("Agree to the Energy for Schools letter of authority")
   end
+
+  context "when the school is part of a Single Academy Trust" do
+    let(:sat_type) { create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE) }
+    let(:sat) { create(:support_establishment_group, name: "Sunny Single Academy Trust", establishment_group_type: sat_type) }
+    let(:support_organisation) { create(:support_organisation, :with_address, urn: 100_253, name: "Sunny Primary School", trust_code: sat.uid) }
+
+    specify "the SAT is the Education Provider and the school is the Site" do
+      expect(page).to have_text("between the Department for Education ('DfE')and Sunny Single Academy Trust (the 'Education Provider')")
+      expect(page).to have_text("Sunny Primary School, #{Support::OrganisationPresenter.new(support_organisation).formatted_address}")
+    end
+  end
 end

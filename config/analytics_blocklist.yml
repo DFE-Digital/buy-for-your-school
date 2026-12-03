@@ -653,6 +653,7 @@
   - vat_alt_person_phone
   - vat_alt_person_address
   - loa_agreed
+  - selected_trust_type
   :energy_onboarding_cases:
   - id
   - support_case_id

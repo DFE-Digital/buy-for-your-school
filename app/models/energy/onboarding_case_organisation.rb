@@ -9,6 +9,10 @@ class Energy::OnboardingCaseOrganisation < ApplicationRecord
   #   3. A trust itself          --> polymorphic association to Support::EstablishmentGroup
   belongs_to :onboardable, polymorphic: true
 
+  # The type of trust the user selected at the start of the journey (the school is still the onboardable).
+  # Nil when the user selected a school.
+  enum :selected_trust_type, { sat: 0, mat: 1 }, prefix: true
+
   has_many :gas_meters, class_name: "Energy::GasMeter", foreign_key: "energy_onboarding_case_organisation_id"
   has_many :electricity_meters, class_name: "Energy::ElectricityMeter", foreign_key: "energy_onboarding_case_organisation_id"
 
@@ -85,6 +89,21 @@ class Energy::OnboardingCaseOrganisation < ApplicationRecord
 
   def trust_organisation
     Support::EstablishmentGroup.find_by_uid(onboardable.trust_code) if part_of_a_trust?
+  end
+
+  def single_academy_trust
+    onboardable.single_academy_trust if onboardable_type == "Support::Organisation"
+  end
+
+  # For a school in a Single Academy Trust, the SAT is the legal entity (Education Provider)
+  # and the school is the energy supply site.
+  def education_provider
+    single_academy_trust || onboardable
+  end
+
+  # Name shown in the journey: the SAT's name when the user selected the SAT, otherwise the school's name
+  def display_name
+    @display_name ||= (selected_trust_type_sat? && single_academy_trust&.name) || name
   end
 
   delegate :name, to: :onboardable

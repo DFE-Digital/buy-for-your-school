@@ -42,7 +42,7 @@ describe "VAT Alt person responsible", :js do
 
   describe "Establishment group" do
     let(:support_organisation) { create(:support_organisation, :with_address, urn: 100_253, trust_code: "2001") }
-    let(:support_establishment_group) { create(:support_establishment_group, :with_address, uid: support_organisation.trust_code) }
+    let(:support_establishment_group) { create(:support_establishment_group, :with_address, uid: support_organisation.trust_code, establishment_group_type: create(:support_establishment_group_type, code: Support::EstablishmentGroupType::MAT_CODE)) }
 
     before do
       support_establishment_group
@@ -67,6 +67,26 @@ describe "VAT Alt person responsible", :js do
       click_button "Save and continue"
       expect(page).not_to have_text("Select an address")
       expect(case_organisation.reload.vat_alt_person_address).to eq({ "county" => "", "locality" => "91 Charter House Street", "postcode" => "EC1M 6HR", "street" => "Boundary House Shr", "town" => "London" })
+    end
+  end
+
+  describe "Single Academy Trust" do
+    let(:sat_type) { create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE) }
+    let(:sat) { create(:support_establishment_group, :with_address, establishment_group_type: sat_type) }
+    let(:support_organisation) { create(:support_organisation, :with_address, urn: 100_253, trust_code: sat.uid) }
+
+    specify "uses the SAT/trust address without asking the user to select an address" do
+      visit energy_case_org_vat_alt_person_responsible_path(case_id: case_organisation.energy_onboarding_case_id, org_id: case_organisation.onboardable_id)
+      expect(page).to have_text("VAT contact information")
+      expect(page).not_to have_text("Select an address")
+      expect(page).not_to have_field(type: "radio")
+
+      fill_in "First name", with: "Jon"
+      fill_in "Telephone number", with: "01632 960 001"
+      click_button "Save and continue"
+
+      expect(page).not_to have_text("Select an address")
+      expect(case_organisation.reload.vat_alt_person_address).to eq(sat.address)
     end
   end
 

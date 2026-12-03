@@ -11,6 +11,13 @@ class Support::EstablishmentGroup < ApplicationRecord
   delegate :federation?, to: :establishment_group_type
   delegate :sat?, to: :establishment_group_type
 
+  def self.find_sat_by_uid(uid)
+    return if uid.blank?
+
+    establishment_group = find_by(uid:)
+    establishment_group if establishment_group&.sat?
+  end
+
   def formatted_name
     "#{uid} - #{name}"
   end

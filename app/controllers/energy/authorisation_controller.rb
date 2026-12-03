@@ -5,7 +5,9 @@ module Energy
     before_action :check_active_onboarding_case
     before_action { @back_url = energy_school_selection_path }
 
-    def show; end
+    def show
+      @display_name = selected_sat&.name || @support_organisation.name
+    end
 
     def update
       return unless params[:type] == "single"
@@ -23,7 +25,17 @@ module Energy
     end
 
     def create_onboarding_case
-      Energy::CaseCreatable.create_case(current_user, @support_organisation)
+      Energy::CaseCreatable.create_case(current_user, @support_organisation, selected_trust_type:)
+    end
+
+    def selected_trust_type
+      :sat if selected_sat
+    end
+
+    # The school's Single Academy Trust, when the user selected the SAT rather than the school itself
+    def selected_sat
+      trust = Support::EstablishmentGroup.find_sat_by_uid(params[:trust_uid])
+      trust if trust&.uid == @support_organisation.trust_code
     end
 
     def check_active_onboarding_case
@@ -61,10 +73,9 @@ module Energy
     end
 
     def validate_school
-      @support_organisation, valid_school_urns = support_organisation_and_valid_urns
-      @school_list = Support::Organisation.where(trust_code: params[:id]) if params[:type] == "mat"
+      @support_organisation = Support::Organisation.find_by(urn: params[:id])
 
-      unless @support_organisation && user_associated_with_school_or_trust?(valid_school_urns, @support_organisation.trust_code)
+      unless @support_organisation && user_associated_with_school_or_trust?(@support_organisation.trust_code)
         redirect_to energy_school_selection_path
       end
     end
@@ -77,22 +88,8 @@ module Energy
       current_user.orgs.pluck("urn").compact
     end
 
-    def user_associated_with_school_or_trust?(valid_school_urns, trust_code)
-      valid_school_urns.include?(params[:id]) || user_associated_trust_uids.include?(trust_code)
-    end
-
-    def support_organisation_and_valid_urns
-      if params[:type] == "mat"
-        [
-          Support::EstablishmentGroup.find_by(uid: params[:id]),
-          user_associated_trust_uids,
-        ]
-      else
-        [
-          Support::Organisation.find_by(urn: params[:id]),
-          user_associated_school_urns,
-        ]
-      end
+    def user_associated_with_school_or_trust?(trust_code)
+      user_associated_school_urns.include?(params[:id]) || user_associated_trust_uids.include?(trust_code)
     end
 
     def draft_and_send_onboarding_email_to_school

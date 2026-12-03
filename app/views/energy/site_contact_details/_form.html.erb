@@ -1,7 +1,7 @@
 <%= form_with model: @form, scope: :site_contact_details_form, url: @form_url, method: :patch do |form| %>
     <%= form.govuk_error_summary %>
 
-    <p class="govuk-caption-l"><%= @organisation_detail.name %>: <%= I18n.t("energy.site_contact_details.title") %></p>
+    <p class="govuk-caption-l"><%= @onboarding_case_organisation.display_name %>: <%= I18n.t("energy.site_contact_details.title") %></p>
     <div class="govuk-form-group">
       <fieldset class="govuk-fieldset" aria-describedby="site-contact-details-hint">
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">

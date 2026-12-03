@@ -69,4 +69,43 @@ describe "Switch energy authorisation", :js do
     decoded_href = URI.decode_www_form_component(email_link[:href])
     expect(decoded_href).to include("Help request: School #1 - multiple concurrent Energy for Schools applications")
   end
+
+  describe "recording the type of trust the user selected" do
+    let(:sat_type) { create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE) }
+    let(:sat) { create(:support_establishment_group, uid: "2315", establishment_group_type: sat_type) }
+    let(:sat_school) { create(:support_organisation, trust_code: sat.uid) }
+
+    before do
+      Current.user = user
+      user_exists_in_dfe_sign_in(user:)
+      user_is_signed_in(user:)
+    end
+
+    def authorise(**params)
+      visit school_type_energy_authorisation_path(type: "single", **params)
+      click_link "Continue"
+      expect(page).to have_text("Are you switching electricity, gas or both?")
+      Energy::OnboardingCaseOrganisation.last
+    end
+
+    it "shows the SAT name when the SAT was selected, otherwise the school name" do
+      visit school_type_energy_authorisation_path(id: sat_school.urn, type: "single", trust_uid: sat.uid)
+      expect(page).to have_css(".govuk-caption-l", text: sat.name)
+
+      visit school_type_energy_authorisation_path(id: sat_school.urn, type: "single")
+      expect(page).to have_css(".govuk-caption-l", text: sat_school.name)
+    end
+
+    it "is SAT when the SAT was selected" do
+      expect(authorise(id: sat_school.urn, trust_uid: sat.uid)).to be_selected_trust_type_sat
+    end
+
+    it "is empty when the school within the SAT was selected" do
+      expect(authorise(id: sat_school.urn).selected_trust_type).to be_nil
+    end
+
+    it "is empty when the given trust is not the school's trust" do
+      expect(authorise(id: support_organisation.urn, trust_uid: sat.uid).selected_trust_type).to be_nil
+    end
+  end
 end
