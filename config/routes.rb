@@ -61,80 +61,40 @@ Rails.application.routes.draw do
       collection do
         post "/start", to: "start#create"
 
-        get "/energy_bill", to: "energy_bills#index"
-        post "/energy_bill", to: "energy_bills#create"
+        resources :energy_bills, only: %i[index create], path: "energy_bill"
+        resources :energy_alternatives, only: %i[index create], path: "energy_alternative"
+        resources :sign_in, only: %i[index create]
+        resources :confirm_sign_in, only: %i[index create]
+        resources :select_organisations, only: %i[index create], path: "select_organisation"
+        resources :organisation_types, only: %i[index create], path: "organisation_type"
+        resources :search_for_organisations, only: %i[index create], path: "search_for_organisation"
+        resources :confirm_organisations, only: %i[index create], path: "confirm_organisation"
+        resources :school_pickers, only: %i[index create], path: "school_picker"
+        resources :confirm_schools, only: %i[index create]
+        resources :names, only: %i[index create], path: "name"
+        resources :emails, only: %i[index create], path: "email"
 
-        get "/energy_alternative", to: "energy_alternatives#index"
-        post "/energy_alternative", to: "energy_alternatives#create"
-
-        get "/sign_in", to: "sign_in#index"
-        post "/sign_in", to: "sign_in#create"
-
-        get "/confirm_sign_in", to: "confirm_sign_in#index"
-        post "/confirm_sign_in", to: "confirm_sign_in#create"
-
-        get "/select_organisation", to: "select_organisations#index"
-        post "/select_organisation", to: "select_organisations#create"
-
-        get "/organisation_type", to: "organisation_types#index"
-        post "/organisation_type", to: "organisation_types#create"
-
-        get "/search_for_organisation", to: "search_for_organisations#index"
-        post "/search_for_organisation", to: "search_for_organisations#create"
-
-        get "/confirm_organisation", to: "confirm_organisations#index"
-        post "/confirm_organisation", to: "confirm_organisations#create"
-
-        get "/school_picker", to: "school_pickers#index"
-        post "/school_picker", to: "school_pickers#create"
-
-        get "/confirm_schools", to: "confirm_schools#index"
-        post "/confirm_schools", to: "confirm_schools#create"
-
-        get "/name", to: "names#index"
-        post "/name", to: "names#create"
-
-        get "/email", to: "emails#index"
-        post "/email", to: "emails#create"
-
-        get "/bill_uploads", to: "bill_uploads#index"
-        post "/bill_uploads", to: "bill_uploads#create"
+        resources :bill_uploads, only: %i[index create]
         get "(:id)/bill_uploads/list", to: "bill_uploads#list", as: "list_bill_uploads"
         post "(:id)/bill_uploads/upload", to: "bill_uploads#upload", as: "upload_bill_uploads"
         delete "(:id)/bill_uploads/remove", to: "bill_uploads#remove", as: "remove_bill_uploads"
 
-        get "/message", to: "messages#index"
-        post "/message", to: "messages#create"
-
         get "/categories/(*category_path)", to: "categories#index", as: "categories"
         post "/categories/(*category_path)", to: "categories#create"
 
-        get "/contract_length", to: "contract_lengths#index"
-        post "/contract_length", to: "contract_lengths#create"
-
-        get "/contract_start_date", to: "contract_start_dates#index"
-        post "/contract_start_date", to: "contract_start_dates#create"
-
-        get "/same_supplier", to: "same_suppliers#index"
-        post "/same_supplier", to: "same_suppliers#create"
-
-        get "/procurement_amount", to: "procurement_amounts#index"
-        post "/procurement_amount", to: "procurement_amounts#create"
-
-        get "/documents", to: "documents#index"
-        post "/documents", to: "documents#create"
-
-        get "/document_uploads", to: "document_uploads#index"
-        post "/document_uploads", to: "document_uploads#create"
+        resources :messages, only: %i[index create], path: "message"
+        resources :contract_lengths, only: %i[index create], path: "contract_length"
+        resources :contract_start_dates, only: %i[index create], path: "contract_start_date"
+        resources :same_suppliers, only: %i[index create], path: "same_supplier"
+        resources :procurement_amounts, only: %i[index create], path: "procurement_amount"
+        resources :documents, only: %i[index create]
+        resources :document_uploads, only: %i[index create]
         get "(:id)/document_uploads/list", to: "document_uploads#list", as: "list_document_uploads"
         post "(:id)/document_uploads/upload", to: "document_uploads#upload", as: "upload_document_uploads"
         delete "(:id)/document_uploads/remove", to: "document_uploads#remove", as: "remove_document_uploads"
 
-        get "/special_requirements", to: "special_requirements#index"
-        post "/special_requirements", to: "special_requirements#create"
-
-        get "/origin", to: "origins#index"
-        post "/origin", to: "origins#create"
+        resources :special_requirements, only: %i[index create]
+        resources :origins, only: %i[index create], path: "origin"
       end
       member do
         resource :select_organisation, only: %i[edit update], as: :framework_request_select_organisation
@@ -151,7 +111,7 @@ Rails.application.routes.draw do
         resource :message, only: %i[edit update], as: :framework_request_message
         resource :category, only: [], as: :framework_request_category do
           get "edit/(*category_path)", to: "categories#edit", as: "edit"
-          patch "(*category_path)", to: "categories#update", as: ""
+          patch "(*category_path)", to: "categories#update", as: "/"
         end
         resource :contract_length, only: %i[edit update], as: :framework_request_contract_length
         resource :contract_start_date, only: %i[edit update], as: :framework_request_contract_start_date
@@ -486,7 +446,7 @@ Rails.application.routes.draw do
   get "/procurement-support", to: "pages#show", as: :framework_requests, defaults: { slug: "procurement-support" }
 
   scope "/energy/register-your-interest", module: "energy/register_your_interests", as: "energy_register_your_interest" do
-    get "/", to: "names#index", as: ""
+    get "/", to: "names#index", as: "/"
     post "/", to: "names#create"
     get "/email", to: "emails#index", as: "email"
     post "/email", to: "emails#create"
@@ -517,18 +477,28 @@ Rails.application.routes.draw do
   get "/energy/authorisation/:id/:type", to: "energy/authorisation#show", as: "school_type_energy_authorisation"
   patch "/energy/authorisation/:id/:type", to: "energy/authorisation#update"
 
-  # rubocop:disable Layout/SpaceInsideArrayPercentLiteral
   # Case level
   [
-    #  Slug (0)                 Controller (1)                Helper name (2)
-    %w[which-energy-supply      switch_energies               energy_case_switch_energy], # FIXME: Should be org level
-    %w[gas-contract             gas_suppliers                 energy_case_gas_supplier], # FIXME: Should be org level
-    %w[electricity-contract     electric_suppliers            energy_case_electric_supplier], # FIXME: Should be org level
-    %w[task-list                tasks                         energy_case_tasks],
-    %w[letter-of-authority      letter_of_authorisations      energy_case_letter_of_authorisation],
-  ].each do |vals|
-    get "/energy/#{vals[0]}/:case_id", to: "energy/#{vals[1]}#show", as: vals[2]
-    patch "/energy/#{vals[0]}/:case_id", to: "energy/#{vals[1]}#update"
+    {
+      slug: "which-energy-supply",
+      controller: "switch_energies",
+      helper: "energy_case_switch_energy", # FIXME: Should be org level
+    },
+    {
+      slug: "gas-contract",
+      controller: "gas_suppliers",
+      helper: "energy_case_gas_supplier", # FIXME: Should be org level
+    },
+    {
+      slug: "electricity-contract",
+      controller: "electric_suppliers",
+      helper: "energy_case_electric_supplier", # FIXME: Should be org level
+    },
+    { slug: "task-list", controller: "tasks", helper: "energy_case_tasks" },
+    { slug: "letter-of-authority", controller: "letter_of_authorisations", helper: "energy_case_letter_of_authorisation" },
+  ].each do |route|
+    get "/energy/#{route[:slug]}/:case_id", to: "energy/#{route[:controller]}#show", as: route[:helper]
+    patch "/energy/#{route[:slug]}/:case_id", to: "energy/#{route[:controller]}#update"
   end
 
   get "/energy/check-answers/:case_id", to: "energy/check_your_answers#show", as: "energy_case_check_your_answers"
@@ -536,37 +506,34 @@ Rails.application.routes.draw do
 
   # Org level
   [
-    #  Slug (0)                 Controller (1)                Helper name (2)
-    %w[gas-multi-single         gas_single_multis             energy_case_org_gas_single_multi],
-    %w[gas-bill                 gas_bill_consolidations       energy_case_org_gas_bill_consolidation],
-    %w[electricity-multi-single electricity_meter_types       energy_case_org_electricity_meter_type],
-    %w[electricity-bill         electric_bill_consolidations  energy_case_org_electric_bill_consolidation],
-    %w[site-contact             site_contact_details          energy_case_org_site_contact_details],
-    %w[vat-rate                 vat_rate_charges              energy_case_org_vat_rate_charge],
-    %w[vat-contact              vat_person_responsibles       energy_case_org_vat_person_responsible],
-    %w[vat-contact-manual       vat_alt_person_responsibles   energy_case_org_vat_alt_person_responsible],
-    %w[vat-certificate          vat_certificates              energy_case_org_vat_certificate],
-    %w[billing-preferences      billing_preferences           energy_case_org_billing_preferences],
-    %w[billing-address          billing_address_confirmations energy_case_org_billing_address_confirmation],
-  ].each do |vals|
-    get "/energy/#{vals[0]}/:case_id/:org_id", to: "energy/#{vals[1]}#show", as: vals[2]
-    patch "/energy/#{vals[0]}/:case_id/:org_id", to: "energy/#{vals[1]}#update"
+    { slug: "gas-multi-single", controller: "gas_single_multis", helper: "energy_case_org_gas_single_multi" },
+    { slug: "gas-bill", controller: "gas_bill_consolidations", helper: "energy_case_org_gas_bill_consolidation" },
+    { slug: "electricity-multi-single", controller: "electricity_meter_types", helper: "energy_case_org_electricity_meter_type" },
+    { slug: "electricity-bill", controller: "electric_bill_consolidations", helper: "energy_case_org_electric_bill_consolidation" },
+    { slug: "site-contact", controller: "site_contact_details", helper: "energy_case_org_site_contact_details" },
+    { slug: "vat-rate", controller: "vat_rate_charges", helper: "energy_case_org_vat_rate_charge" },
+    { slug: "vat-contact", controller: "vat_person_responsibles", helper: "energy_case_org_vat_person_responsible" },
+    { slug: "vat-contact-manual", controller: "vat_alt_person_responsibles", helper: "energy_case_org_vat_alt_person_responsible" },
+    { slug: "vat-certificate", controller: "vat_certificates", helper: "energy_case_org_vat_certificate" },
+    { slug: "billing-preferences", controller: "billing_preferences", helper: "energy_case_org_billing_preferences" },
+    { slug: "billing-address", controller: "billing_address_confirmations", helper: "energy_case_org_billing_address_confirmation" },
+  ].each do |route|
+    get "/energy/#{route[:slug]}/:case_id/:org_id", to: "energy/#{route[:controller]}#show", as: route[:helper]
+    patch "/energy/#{route[:slug]}/:case_id/:org_id", to: "energy/#{route[:controller]}#update"
   end
 
   # Meter level
   [
-    #  Slug (0)          ID name (1) Controller (2)    Helper name root (3)
-    %w[gas-meter         mprn        gas_meter         gas_meter],
-    %w[electricity-meter mpan        electricity_meter electricity_meter],
-  ].each do |vals|
-    get "/energy/#{vals[0]}/:case_id/:org_id", to: "energy/#{vals[2]}#new", as: "new_energy_case_org_#{vals[3]}"
-    get "/energy/#{vals[0]}-summary/:case_id/:org_id", to: "energy/#{vals[2]}#index", as: "energy_case_org_#{vals[3]}_index"
-    post "/energy/#{vals[0]}-summary/:case_id/:org_id", to: "energy/#{vals[2]}#create" # FIXME: -summary?
-    get "/energy/#{vals[0]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#edit", as: "edit_energy_case_org_#{vals[3]}"
-    patch "/energy/#{vals[0]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#update", as: "energy_case_org_#{vals[3]}"
-    delete "/energy/remove-#{vals[1]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#destroy", as: "delete_energy_case_org_#{vals[3]}"
+    { slug: "gas-meter", id_name: "mprn", controller: "gas_meter", helper: "gas_meter" },
+    { slug: "electricity-meter", id_name: "mpan", controller: "electricity_meter", helper: "electricity_meter" },
+  ].each do |route|
+    get "/energy/#{route[:slug]}/:case_id/:org_id", to: "energy/#{route[:controller]}#new", as: "new_energy_case_org_#{route[:helper]}"
+    get "/energy/#{route[:slug]}-summary/:case_id/:org_id", to: "energy/#{route[:controller]}#index", as: "energy_case_org_#{route[:helper]}_index"
+    post "/energy/#{route[:slug]}-summary/:case_id/:org_id", to: "energy/#{route[:controller]}#create" # FIXME: -summary?
+    get "/energy/#{route[:slug]}/:case_id/:org_id/:id", to: "energy/#{route[:controller]}#edit", as: "edit_energy_case_org_#{route[:helper]}"
+    patch "/energy/#{route[:slug]}/:case_id/:org_id/:id", to: "energy/#{route[:controller]}#update", as: "energy_case_org_#{route[:helper]}"
+    delete "/energy/remove-#{route[:id_name]}/:case_id/:org_id/:id", to: "energy/#{route[:controller]}#destroy", as: "delete_energy_case_org_#{route[:helper]}"
   end
-  # rubocop:enable Layout/SpaceInsideArrayPercentLiteral
 
   # Temporary local gas price PDF previews using the sample pricing fixtures
   if Rails.env.development?
@@ -580,23 +547,35 @@ Rails.application.routes.draw do
   namespace :cec do
     root to: "onboarding_cases#index"
     resources :onboarding_cases, only: %i[index show]
-    get "cases/find-a-case/new", to: "/support/cases/searches#new", as: :case_search_new
-    get "cases/find-a-case", to: "/support/cases/searches#index", as: :case_search_index
+    scope path: "cases/find-a-case", controller: "/support/cases/searches" do
+      get "new", action: :new, as: :case_search_new
+      get "/", action: :index, as: :case_search_index
+    end
 
     get "notifications", to: "/support/notifications#index", as: :notifications
     post "notifications/mark_all_read", to: "/support/notifications/mark_all_reads#create", as: :notifications_mark_all_read
     post "notifications/:notification_id/read", to: "/support/notifications/reads#create", as: :notification_read
     delete "notifications/:notification_id/read", to: "/support/notifications/reads#destroy", as: :destroy_notification_read
-    post "management/agents", to: "/support/management/agents#create", as: :management_agents
-    patch "management/agents/:id", to: "/support/management/agents#update", as: :management_agent
+
+    scope path: "management/agents", controller: "/support/management/agents" do
+      post "/", action: :create, as: :management_agents
+      patch ":id", action: :update, as: :management_agent
+    end
+
     patch "email_read_status/:email_id", to: "/support/email_read_status#update", as: :email_read_status
-    post "management/email_templates", to: "/support/management/email_templates#create", as: :management_email_templates
-    get "management/email_templates", to: "/support/management/email_templates#index", as: :management_email_templates_index
-    get "management/email_templates/new", to: "/support/management/email_templates#new", as: :new_management_email_template
-    get "management/email_templates/:id/edit", to: "/support/management/email_templates#edit", as: :edit_management_email_template
-    patch "management/email_templates/:id", to: "/support/management/email_templates#update", as: :update_management_email_template
-    delete "management/email_templates/:id", to: "/support/management/email_templates#destroy", as: :delete_management_email_template
-    get "management/email_template_groups/subgroups/(:group_id)", to: "/support/management/email_template_groups#subgroups", as: :subgroups_management_email_template_groups
+
+    scope path: "management/email_templates", controller: "/support/management/email_templates" do
+      post "/", action: :create, as: :management_email_templates
+      get "/", action: :index, as: :management_email_templates_index
+      get "new", action: :new, as: :new_management_email_template
+      get ":id/edit", action: :edit, as: :edit_management_email_template
+      patch ":id", action: :update, as: :update_management_email_template
+      delete ":id", action: :destroy, as: :delete_management_email_template
+    end
+
+    scope path: "management/email_template_groups", controller: "/support/management/email_template_groups" do
+      get "subgroups/(:group_id)", action: :subgroups, as: :subgroups_management_email_template_groups
+    end
 
     resources :cases, only: %i[index show] do
       scope module: :cases do
@@ -618,18 +597,8 @@ Rails.application.routes.draw do
         post "closures", to: "/support/cases/closures#create", as: :closures_post
         get "contact_details/edit", to: "/support/cases/contact_details#edit", as: :edit_contact_details
         patch "contact_details", to: "/support/cases/contact_details#update", as: :update_contact_details
-      end
-    end
-
-    resources :cases, only: %i[index show] do
-      scope module: :cases do
         get "summary/edit", to: "/support/cases/summaries#edit", as: :edit_summary
         patch "summary", to: "/support/cases/summaries#update", as: :update_summary
-      end
-    end
-
-    resources :cases, only: %i[index show] do
-      scope module: :cases do
         get "quick_edit/edit", to: "/support/cases/quick_edits#edit", as: :edit_quick_edit
         patch "quick_edit", to: "/support/cases/quick_edits#update", as: :quick_edit
       end
@@ -644,7 +613,7 @@ Rails.application.routes.draw do
   # FABS routes
   get "/solutions", to: redirect("/", status: 301)
   resources :categories, only: %i[index show], param: :slug do
-    resources :solutions, only: %i[show], param: :slug, path: ""
+    resources :solutions, only: %i[show], param: :slug, path: "/"
   end
   resources :solutions, only: %i[show], param: :slug
 
