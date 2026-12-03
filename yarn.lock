@@ -3233,13 +3233,6 @@ detect-newline@^3.1.0:
   resolved "https://registry.yarnpkg.com/detect-newline/-/detect-newline-3.1.0.tgz#576f5dfc63ae1a192ff192d8ad3af6308991b651"
   integrity sha512-TLz+x/vEXm/Y7P7wn1EJFNLxYpUD4TgMosxY6fAVJUnJMbupHBOncxyWUG9OpTaH9EBD7uFI5LfEgmMOc54DsA==
 
-dfe-frontend@^2.0.1:
-  version "2.0.1"
-  resolved "https://registry.npmjs.org/dfe-frontend/-/dfe-frontend-2.0.1.tgz"
-  integrity sha512-HwNu93gFPHKe0CvuXN9JAQrZIYsFa81IsY5kyt1AAV3zsLQpBXZQXnJyVPtbAZ+n0unV/Uimv3vHrGVHqzmxXA==
-  dependencies:
-    govuk-frontend "^5.3.1"
-
 dns-packet@^5.2.2:
   version "5.6.1"
   resolved "https://registry.yarnpkg.com/dns-packet/-/dns-packet-5.6.1.tgz#ae888ad425a9d1478a0674256ab866de1012cf2f"
@@ -3633,11 +3626,6 @@ govuk-frontend@5.9.0:
   version "5.9.0"
   resolved "https://registry.yarnpkg.com/govuk-frontend/-/govuk-frontend-5.9.0.tgz#4064ac692019e60f030d6311c49330a6454a5689"
   integrity sha512-8NzmyoDtRFYyHs413DfNPR8Zo6qw6Q02Mruxml/Yfy+EueaOI/JZ4gVM8d0pqzJmTiMcJuHhvxqYEgBRmqeoyA==
-
-govuk-frontend@^5.3.1:
-  version "5.14.0"
-  resolved "https://registry.npmjs.org/govuk-frontend/-/govuk-frontend-5.14.0.tgz"
-  integrity sha512-MgfaXswIM6KpXS2T5gltEnzgVLgfM3UoE9+rYkhBiR0suaJ8Let31VZXQZqz9QhiPDbv28fW1nRjIyLujfZIBA==
 
 govuk-frontend@^6.6.0:
   version "6.6.0"
