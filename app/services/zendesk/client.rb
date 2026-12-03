@@ -9,7 +9,7 @@ module Zendesk
   class Client
     TOKEN_CACHE_EXPIRY = 20.minutes
     TOKEN_EXPIRY = 30.minutes.to_i
-    DEFAULT_SCOPE = "account_settings:read read write"
+    DEFAULT_SCOPE = "read tickets:read tickets:write"
 
     Error = Class.new(StandardError)
     AuthenticationError = Class.new(Error)

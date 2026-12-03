@@ -15,15 +15,15 @@ module Zendesk
       mat_name: 37_977_986_359_570,
     }.freeze
 
-    PRODUCTION_TICKET_FORM_ID = nil
+    PRODUCTION_TICKET_FORM_ID = 36_430_059_247_122
     PRODUCTION_FIELD_IDS = {
-      contact_number: nil,
-      electricity_contract_end_date: nil,
-      gas_contract_end_date: nil,
-      switch_gas: nil,
-      switch_electricity: nil,
-      ukprn: nil,
-      mat_name: nil,
+      contact_number: 36_426_374_411_026,
+      electricity_contract_end_date: 36_427_618_010_898,
+      gas_contract_end_date: 36_427_635_155_474,
+      switch_gas: 36_426_070_222_994,
+      switch_electricity: 36_425_961_216_658,
+      ukprn: 36_429_590_150_546,
+      mat_name: 37_978_064_415_762,
     }.freeze
 
     FORM_IDS_BY_ENVIRONMENT = {
@@ -38,14 +38,6 @@ module Zendesk
     def self.for_environment(environment)
       configuration = FORM_IDS_BY_ENVIRONMENT[environment]
       raise ConfigurationError, "ZENDESK_ENVIRONMENT must be 'staging' or 'production'" unless configuration
-
-      missing_ids = [:ticket_form_id, *configuration[:field_ids].keys].select do |key|
-        value = key == :ticket_form_id ? configuration[:ticket_form_id] : configuration[:field_ids][key]
-        value.blank?
-      end
-      if missing_ids.any?
-        raise ConfigurationError, "Zendesk RYI IDs are not configured for #{environment}: #{missing_ids.join(', ')}"
-      end
 
       configuration
     end
