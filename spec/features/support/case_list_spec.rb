@@ -6,13 +6,11 @@ RSpec.feature "Case management dashboard" do
     visit support_root_path
   end
 
-  it "is signed in as correct agent" do
+  it "is signed in as correct agent and defaults to the 'my cases' tab" do
     within ".govuk-header__container" do
       expect(page).to have_text "Signed in as Procurement Specialist"
     end
-  end
 
-  it "defaults to the 'my cases' tab" do
     expect(find("#my-cases")).not_to have_css ".govuk-tabs__panel--hidden"
   end
 
@@ -37,16 +35,12 @@ RSpec.feature "Case management dashboard" do
       visit "/support/cases"
     end
 
-    it "shows my cases" do
+    it "shows my cases and does not show resolved cases" do
       within "#my-cases" do
         expect(all(".case-list li").count).to eq(1)
         row = all(".case-list li")
         expect(row[0]).to have_text new_case.ref
-      end
-    end
 
-    it "does not show resolved cases" do
-      within "#my-cases" do
         within ".case-list ul" do
           expect(page).not_to have_text("Resolved")
         end
@@ -87,24 +81,13 @@ RSpec.feature "Case management dashboard" do
       visit "/support/cases"
     end
 
-    it "shows all valid cases" do
+    it "shows all valid and resolved cases and does not show closed cases" do
       within "#all-cases" do
         expect(all(".case-list li").count).to eq(4)
-      end
-    end
 
-    it "does not show closed cases" do
-      within "#all-cases" do
-        within ".case-list ul" do
-          expect(page).not_to have_text("Closed")
-        end
-      end
-    end
-
-    it "shows resolved cases" do
-      within "#all-cases" do
         within ".case-list ul" do
           expect(page).to have_text("Resolved")
+          expect(page).not_to have_text("Closed")
         end
       end
     end
