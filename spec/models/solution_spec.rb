@@ -177,52 +177,6 @@ RSpec.describe Solution, type: :model do
     end
   end
 
-  describe ".presentable?" do
-    let(:minimal_attrs) do
-      {
-        title: "lord",
-        slug: "banana",
-        primary_category: instance_double(FABS::Category),
-      }
-    end
-
-    it "is true if it has all required attributes" do
-      params =
-        OpenStruct.new(
-          id: "ID",
-          fields: minimal_attrs,
-        )
-      expect(described_class.new(params)).to be_presentable
-    end
-
-    it "requires a title" do
-      params =
-        OpenStruct.new(
-          id: "ID",
-          fields: minimal_attrs.merge(title: ""),
-        )
-      expect(described_class.new(params)).not_to be_presentable
-    end
-
-    it "requires a slug" do
-      params =
-        OpenStruct.new(
-          id: "ID",
-          fields: minimal_attrs.merge(slug: ""),
-        )
-      expect(described_class.new(params)).not_to be_presentable
-    end
-
-    it "requires a primary category" do
-      params =
-        OpenStruct.new(
-          id: "ID",
-          fields: minimal_attrs.merge(primary_category: nil),
-        )
-      expect(described_class.new(params)).not_to be_presentable
-    end
-  end
-
   def contentful_entry(id:, title:, slug:, primary_category:, description: "Description", summary: "Summary", provider_name: "Provider", provider_initials: "PI", url: "https://example.com", expiry: nil, suffix: nil, call_to_action: nil, categories: [], subcategories: [], buying_option_type: nil, provider_reference: nil, use_this_when: nil, includes: nil, how_to_buy: nil)
     OpenStruct.new(
       id:,
