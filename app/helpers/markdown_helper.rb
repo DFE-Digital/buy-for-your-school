@@ -1,5 +1,5 @@
 module MarkdownHelper
-  ALLOWED_TAGS = %w[p h1 h2 h3 h4 h5 h6 a ul ol li strong em br img table thead tbody tr th td caption blockquote div hr].freeze
+  ALLOWED_TAGS = %w[p h1 h2 h3 h4 h5 h6 a ul ol li strong em br img table thead tbody tr th td caption blockquote div hr details summary dl dt dd].freeze
   ALLOWED_ATTRIBUTES = %w[href src alt target rel class id style start].freeze
   # Link text wrapped in "==" renders as a GOV.UK button:
   #   "[==Start now==>](/url)" - start button with an arrow icon
@@ -18,7 +18,7 @@ module MarkdownHelper
     html = Kramdown::Document.new(markdown_content).to_html
     html = sanitize(html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
 
-    return html.html_safe unless html.match?(/href|<p\b|<h1\b|<h2\b|<h3\b|<hr\b|<ol\b|<ul\b|<img\b|<table\b/)
+    return html.html_safe unless html.match?(/href|<p\b|<h1\b|<h2\b|<h3\b|<hr\b|<ol\b|<ul\b|<img\b|<table\b|<details\b|<dl\b/)
 
     doc = Nokogiri::HTML.fragment(html)
 
@@ -28,8 +28,35 @@ module MarkdownHelper
     doc = update_class(doc, "p", "govuk-body")
     doc = update_class(doc, "ul", "govuk-list govuk-list--bullet")
     doc = update_class(doc, "ol", "govuk-list govuk-list--number")
+    doc = update_class(doc, "hr", "govuk-section-break govuk-section-break--m govuk-section-break--visible")
+    doc = update_class(doc, "img", "govuk-!-width-full")
 
-    # Lists whose items all start with "— " render with dashes instead of bullets
+    doc = process_ul_component(doc) if doc.css("ul").any?
+    doc = process_link_component(doc) if doc.css("a").any?
+    doc = process_table_component(doc) if doc.css("table").any?
+    doc = process_accordion_component(doc) if doc.css("details").any?
+    doc = process_blockquote_component(doc) if doc.css("blockquote").any?
+    doc = process_details_component(doc) if doc.css("dl").any?
+
+    doc.to_html.html_safe
+  end
+
+  def update_class(doc, tag_type, class_name)
+    return doc unless doc.at_css(tag_type)
+
+    doc.css(tag_type).each do |tag|
+      unless tag["class"] && tag["class"].include?(class_name)
+        tag["class"] = [tag["class"], class_name].compact.join(" ")
+      end
+    end
+
+    doc
+  end
+
+private
+
+  # Lists whose items all start with "— " render with dashes instead of bullets
+  def process_ul_component(doc)
     doc.css("ul").each do |ul|
       items = ul.css("> li")
       next unless items.any? && items.all? { |li| li.text.lstrip.start_with?("— ") }
@@ -40,8 +67,11 @@ module MarkdownHelper
         text_node.content = text_node.text.sub(/\A\s*— /, "")
       end
     end
-    doc = update_class(doc, "hr", "govuk-section-break govuk-section-break--m govuk-section-break--visible")
 
+    doc
+  end
+
+  def process_link_component(doc)
     doc.css("a[href]").each do |link|
       external_link_attributes(link["href"]).each do |key, value|
         link[key] = value
@@ -73,9 +103,10 @@ module MarkdownHelper
       end
     end
 
-    doc = update_class(doc, "a[href]:not(.govuk-button)", "govuk-link")
-    doc = update_class(doc, "img", "govuk-!-width-full")
+    update_class(doc, "a[href]:not(.govuk-button)", "govuk-link")
+  end
 
+  def process_table_component(doc)
     doc = update_class(doc, "table", "govuk-table")
     doc = update_class(doc, "thead", "govuk-table__head")
     doc = update_class(doc, "tbody", "govuk-table__body")
@@ -97,6 +128,60 @@ module MarkdownHelper
       th["scope"] ||= "col"
     end
 
+    doc
+  end
+
+  # <details> blocks render as the GOV.UK accordion component: each <summary> becomes a section heading,
+  # with the content that follows it (up to the next <summary>) as the section body. A single <details>
+  # can hold several <summary> sections, and consecutive <details> blocks are grouped into one accordion.
+  def process_accordion_component(doc)
+    document = doc.document
+
+    doc.css("details").each do |details|
+      summary = details.at_css("> summary")
+      next unless summary
+
+      accordion = details.previous_element
+      unless accordion && accordion["data-module"] == "govuk-accordion"
+        accordion = document.create_element("div", class: "govuk-accordion", "data-module": "govuk-accordion", id: "accordion-#{SecureRandom.hex(4)}")
+        details.add_previous_sibling(accordion)
+      end
+
+      content = nil
+      details.children.each do |child|
+        if child.element? && child.name == "summary"
+          content = add_accordion_section(accordion, child)
+        elsif content
+          content.add_child(child)
+        end
+      end
+
+      details.remove
+    end
+
+    doc
+  end
+
+  def add_accordion_section(accordion, summary)
+    document = accordion.document
+    index = accordion.css("> .govuk-accordion__section").size + 1
+
+    section = accordion.add_child(document.create_element("div", class: "govuk-accordion__section"))
+    header = section.add_child(document.create_element("div", class: "govuk-accordion__section-header"))
+    heading = header.add_child(document.create_element("h2", class: "govuk-accordion__section-heading"))
+    button = heading.add_child(document.create_element("span", class: "govuk-accordion__section-button", id: "#{accordion['id']}-heading-#{index}"))
+    summary.children.each { |child| button.add_child(child) }
+
+    section.add_child(document.create_element("div", class: "govuk-accordion__section-content", id: "#{accordion['id']}-content-#{index}"))
+  end
+
+  def process_details_component(doc)
+    doc = update_class(doc, "dl", "govuk-body")
+    doc = update_class(doc, "dt", "govuk-!-font-weight-bold")
+    update_class(doc, "dd", "govuk-!-margin-left-0 govuk-!-margin-bottom-2")
+  end
+
+  def process_blockquote_component(doc)
     doc.css("blockquote").each do |blockquote|
       inset_text = Nokogiri::XML::Node.new("div", doc)
       inset_text["class"] = "govuk-inset-text"
@@ -104,18 +189,6 @@ module MarkdownHelper
       inset_text.content = blockquote.text.strip
 
       blockquote.replace(inset_text)
-    end
-
-    doc.to_html.html_safe
-  end
-
-  def update_class(doc, tag_type, class_name)
-    return doc unless doc.at_css(tag_type)
-
-    doc.css(tag_type).each do |tag|
-      unless tag["class"] && tag["class"].include?(class_name)
-        tag["class"] = [tag["class"], class_name].compact.join(" ")
-      end
     end
 
     doc
