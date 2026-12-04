@@ -178,7 +178,7 @@ RSpec.describe MarkdownHelper, type: :helper do
       expect(html).to include("Important buying information")
     end
 
-    it "renders <details> blocks as GOV.UK details components" do
+    it "renders <details> blocks as GOV.UK accordion sections" do
       markdown = <<~MD
         <details>
           <summary>More info</summary>
@@ -187,12 +187,83 @@ RSpec.describe MarkdownHelper, type: :helper do
         </details>
       MD
       doc = Nokogiri::HTML.fragment(helper.render_markdown_to_html(markdown))
-      details = doc.at_css("details.govuk-details")
-      expect(details).to be_present
-      expect(details.at_css("> summary.govuk-details__summary > span.govuk-details__summary-text").text).to eq("More info")
-      body = details.at_css("> div.govuk-details__text")
-      expect(body.at_css("p.govuk-body").text).to eq("Hidden text")
-      expect(body.at_css("ul.govuk-list li").text).to eq("Point")
+      expect(doc.at_css("details")).to be_nil
+
+      accordion = doc.at_css("div.govuk-accordion[data-module='govuk-accordion']")
+      expect(accordion["id"]).to match(/\Aaccordion-\h{8}\z/)
+
+      section = accordion.at_css("> div.govuk-accordion__section")
+      button = section.at_css("> div.govuk-accordion__section-header > h2.govuk-accordion__section-heading > span.govuk-accordion__section-button")
+      expect(button.text).to eq("More info")
+      expect(button["id"]).to eq("#{accordion['id']}-heading-1")
+
+      content = section.at_css("> div.govuk-accordion__section-content")
+      expect(content["id"]).to eq("#{accordion['id']}-content-1")
+      expect(content.at_css("p.govuk-body").text).to eq("Hidden text")
+      expect(content.at_css("ul.govuk-list li").text).to eq("Point")
+    end
+
+    it "renders each <summary> in a single <details> block as its own accordion section" do
+      markdown = <<~MD
+        <details>
+        <summary>Click to expand 1</summary>
+
+        Section 1 content
+
+        <summary>Click to expand 2</summary>
+
+        Section 2 content
+
+        </details>
+      MD
+      doc = Nokogiri::HTML.fragment(helper.render_markdown_to_html(markdown))
+      accordions = doc.css("div.govuk-accordion")
+      expect(accordions.size).to eq(1)
+
+      accordion = accordions.first
+      sections = accordion.css("> div.govuk-accordion__section")
+      expect(sections.map { |s| s.at_css(".govuk-accordion__section-button").text }).to eq(["Click to expand 1", "Click to expand 2"])
+      expect(sections.map { |s| s.at_css(".govuk-accordion__section-content").text.strip }).to eq(["Section 1 content", "Section 2 content"])
+      expect(sections.map { |s| s.at_css(".govuk-accordion__section-content")["id"] }).to eq(%W[#{accordion['id']}-content-1 #{accordion['id']}-content-2])
+      expect(doc.at_css("summary")).to be_nil
+    end
+
+    it "groups consecutive <details> blocks into one accordion" do
+      markdown = <<~MD
+        <details><summary>First</summary><p>One</p></details>
+        <details><summary>Second</summary><p>Two</p></details>
+
+        Between
+
+        <details><summary>Third</summary><p>Three</p></details>
+      MD
+      doc = Nokogiri::HTML.fragment(helper.render_markdown_to_html(markdown))
+      accordions = doc.css("div.govuk-accordion")
+      expect(accordions.size).to eq(2)
+      expect(accordions.first.css(".govuk-accordion__section-button").map(&:text)).to eq(%w[First Second])
+      expect(accordions.last.css(".govuk-accordion__section-button").map(&:text)).to eq(%w[Third])
+      expect(accordions.map { |a| a["id"] }.uniq.size).to eq(2)
+    end
+
+    it "renders definition lists with GOV.UK classes" do
+      markdown = <<~MD
+        First Term
+        : This is the definition of the first term.
+
+        Second Term
+        : This is one definition of the second term.
+        : This is another definition of the second term.
+      MD
+      doc = Nokogiri::HTML.fragment(helper.render_markdown_to_html(markdown))
+      dl = doc.at_css("dl.govuk-body")
+      expect(dl).to be_present
+      expect(dl.css("> dt.govuk-\\!-font-weight-bold").map(&:text)).to eq(["First Term", "Second Term"])
+      expect(dl.css("> dd").map(&:text)).to eq([
+        "This is the definition of the first term.",
+        "This is one definition of the second term.",
+        "This is another definition of the second term.",
+      ])
+      expect(dl.css("> dd").map { |dd| dd["class"] }.uniq).to eq(["govuk-!-margin-left-0 govuk-!-margin-bottom-2"])
     end
 
     describe "sanitization" do
