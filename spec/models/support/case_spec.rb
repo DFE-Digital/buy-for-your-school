@@ -39,7 +39,7 @@ RSpec.describe Support::Case, type: :model do
       end
 
       it "only generates a reference if none already exists" do
-        support_case.update(ref: "999999")
+        support_case.update!(ref: "999999")
         expect(support_case.ref).to eql "999999"
       end
     end
