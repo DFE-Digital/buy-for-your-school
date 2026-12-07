@@ -245,7 +245,7 @@ RSpec.describe MarkdownHelper, type: :helper do
       expect(accordions.map { |a| a["id"] }.uniq.size).to eq(2)
     end
 
-    it "renders definition lists with GOV.UK classes" do
+    it "renders definition lists as GOV.UK details components" do
       markdown = <<~MD
         First Term
         : This is the definition of the first term.
@@ -255,15 +255,16 @@ RSpec.describe MarkdownHelper, type: :helper do
         : This is another definition of the second term.
       MD
       doc = Nokogiri::HTML.fragment(helper.render_markdown_to_html(markdown))
-      dl = doc.at_css("dl.govuk-body")
-      expect(dl).to be_present
-      expect(dl.css("> dt.govuk-\\!-font-weight-bold").map(&:text)).to eq(["First Term", "Second Term"])
-      expect(dl.css("> dd").map(&:text)).to eq([
-        "This is the definition of the first term.",
-        "This is one definition of the second term.",
-        "This is another definition of the second term.",
-      ])
-      expect(dl.css("> dd").map { |dd| dd["class"] }.uniq).to eq(["govuk-!-margin-left-0 govuk-!-margin-bottom-2"])
+      expect(doc.at_css("dl, dt, dd")).to be_nil
+
+      details = doc.css("details.govuk-details")
+      expect(details.size).to eq(2)
+      expect(details.map { |d| d.at_css("> summary.govuk-details__summary > span.govuk-details__summary-text").text }).to eq(["First Term", "Second Term"])
+
+      texts = details.map { |d| d.at_css("> div.govuk-details__text").text }
+      expect(texts.first).to eq("This is the definition of the first term.")
+      expect(texts.last).to include("This is one definition of the second term.")
+      expect(texts.last).to include("This is another definition of the second term.")
     end
 
     describe "sanitization" do
