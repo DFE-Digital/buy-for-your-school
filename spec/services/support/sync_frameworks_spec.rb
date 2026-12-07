@@ -139,6 +139,36 @@ describe Support::SyncFrameworks do
         end
       end
 
+      context "when updating expiry statuses for non-FAF frameworks" do
+        let!(:registered_framework_to_expire) do
+          create(:frameworks_framework,
+                 name: "Registered framework to expire",
+                 source: :register,
+                 status: "dfe_approved",
+                 provider_end_date: Date.parse("2026-05-31"))
+        end
+        let!(:registered_framework_to_reapprove) do
+          create(:frameworks_framework,
+                 name: "Registered framework to reapprove",
+                 source: :register,
+                 status: "expired",
+                 provider_end_date: Date.parse("2027-01-01"))
+        end
+
+        around do |example|
+          travel_to(Time.zone.local(2026, 6, 1)) do
+            example.run
+          end
+        end
+
+        it "expires past-date frameworks and reapproves future-date frameworks" do
+          service.call
+
+          expect(registered_framework_to_expire.reload.status).to eq("expired")
+          expect(registered_framework_to_reapprove.reload.status).to eq("dfe_approved")
+        end
+      end
+
       context "when matching by contentful_id" do
         let(:provider_detail) { create(:frameworks_provider, short_name: "ABC") }
         let(:body_single_framework) do
