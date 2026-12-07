@@ -176,9 +176,27 @@ private
   end
 
   def process_details_component(doc)
-    doc = update_class(doc, "dl", "govuk-body")
-    doc = update_class(doc, "dt", "govuk-!-font-weight-bold")
-    update_class(doc, "dd", "govuk-!-margin-left-0 govuk-!-margin-bottom-2")
+    document = doc.document
+    doc.css("dl").each do |definition_list|
+      details = nil
+
+      definition_list.css("dt, dd").select { |item| item.parent == definition_list }.each do |item|
+        if item.name == "dt"
+          details = document.create_element("details", class: "govuk-details")
+          summary = details.add_child(document.create_element("summary", class: "govuk-details__summary"))
+          summary_text = summary.add_child(document.create_element("span", class: "govuk-details__summary-text"))
+          item.children.each { |node| summary_text.add_child(node) }
+          definition_list.add_previous_sibling(details)
+        elsif details
+          details_text = details.at_css("> .govuk-details__text") || details.add_child(document.create_element("div", class: "govuk-details__text"))
+          item.children.each { |node| details_text.add_child(node) }
+        end
+      end
+
+      definition_list.remove
+    end
+
+    doc
   end
 
   def process_blockquote_component(doc)
