@@ -15,6 +15,9 @@ jobs:
   build_test:
     name: Build (Test)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     outputs:
       docker_image: ${{ steps.build.outputs.docker_image }}
 
@@ -34,6 +37,9 @@ jobs:
   build_release:
     name: Build (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     outputs:
       docker_image: ${{ steps.build.outputs.docker_image }}
 
@@ -52,7 +58,17 @@ jobs:
     name: Checks - Brakeman
     needs: build_test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_USERNAME || github.actor }}
+          password: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -62,7 +78,17 @@ jobs:
     name: Checks - Rubocop
     needs: build_test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_USERNAME || github.actor }}
+          password: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -95,6 +121,9 @@ jobs:
     name: Checks - Rspec
     needs: build_test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
 
     strategy:
       fail-fast: false
@@ -116,11 +145,18 @@ jobs:
         ports:
           - 6379:6379
       chrome:
-        image: selenium/standalone-chrome:120.0
+        image: chromedp/headless-shell:147.0.7727.102
         ports:
-          - 4444:4444
+          - 9222:9222
 
     steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_USERNAME || github.actor }}
+          password: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
       - name: Run Rspec tests
         run: |
           docker run \
@@ -131,16 +167,14 @@ jobs:
             -e DATABASE_URL=postgres://postgres:password@postgres:5432/buy-for-your-school-test \
             -e DATABASE_CLEANER_ALLOW_REMOTE_DATABASE_URL="true" \
             -e DOCKER=true \
-            -e SELENIUM_HUB_URL=http://chrome:4444/wd/hub \
+            -e CUPRITE_BROWSER_URL=http://chrome:9222 \
             -e REDIS_URL=redis://redis:6379 \
             -e APPLICATION_URL=http://localhost:3000 \
             -e SECRET_KEY_BASE=test \
-            -e CONTENTFUL_SPACE=test \
+            -e CONTENTFUL_SPACE_ID=test \
             -e CONTENTFUL_ENVIRONMENT=master \
-            -e CONTENTFUL_DELIVERY_TOKEN=123 \
-            -e CONTENTFUL_PREVIEW_TOKEN=123 \
-            -e CONTENTFUL_ENTRY_CACHING=false \
-            -e CONTENTFUL_WEBHOOK_API_KEY=test \
+            -e CONTENTFUL_ACCESS_TOKEN=123 \
+            -e CONTENTFUL_WEBHOOK_SECRET=test \
             -e NOTIFY_API_KEY=development_team-12345678-1234-1234-1234-abcd12345678-12345678-1234-1234-1234-abcd12345678 \
             -e MS_GRAPH_TENANT=test \
             -e MS_GRAPH_CLIENT_ID=test \
@@ -155,9 +189,7 @@ jobs:
             -e PROC_OPS_TEAM="DSI Caseworkers" \
             -e QUALTRICS_SURVEY_URL=https://dferesearch.fra1.qualtrics.com \
             -e SUPPORT_EMAIL=email@example.gov.uk \
-            -e FAF_FRAMEWORK_ENDPOINT=http://faf.test \
             -e FAF_WEBHOOK_SECRET=test \
-            -e GHBS_HOMEPAGE_URL=https://example.com \
             -e CI_NODE_TOTAL=${{ matrix.ci_node_total }} \
             -e CI_NODE_INDEX=${{ matrix.ci_node_index }} \
             ${{ needs.build_test.outputs.docker_image }} \
@@ -179,6 +211,9 @@ jobs:
     name: Checks - Rspec (Quarantined tests)
     needs: build_test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
 
     services:
       postgres:
@@ -194,11 +229,18 @@ jobs:
         ports:
           - 6379:6379
       chrome:
-        image: selenium/standalone-chrome:120.0
+        image: chromedp/headless-shell:147.0.7727.102
         ports:
-          - 4444:4444
+          - 9222:9222
 
     steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_USERNAME || github.actor }}
+          password: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
       - name: Run Quarantined Rspec tests
         continue-on-error: true
         run: |
@@ -210,16 +252,14 @@ jobs:
             -e DATABASE_URL=postgres://postgres:password@postgres:5432/buy-for-your-school-test \
             -e DATABASE_CLEANER_ALLOW_REMOTE_DATABASE_URL="true" \
             -e DOCKER=true \
-            -e SELENIUM_HUB_URL=http://chrome:4444/wd/hub \
+            -e CUPRITE_BROWSER_URL=http://chrome:9222 \
             -e REDIS_URL=redis://redis:6379 \
             -e APPLICATION_URL=http://localhost:3000 \
             -e SECRET_KEY_BASE=test \
-            -e CONTENTFUL_SPACE=test \
+            -e CONTENTFUL_SPACE_ID=test \
             -e CONTENTFUL_ENVIRONMENT=master \
-            -e CONTENTFUL_DELIVERY_TOKEN=123 \
-            -e CONTENTFUL_PREVIEW_TOKEN=123 \
-            -e CONTENTFUL_ENTRY_CACHING=false \
-            -e CONTENTFUL_WEBHOOK_API_KEY=test \
+            -e CONTENTFUL_ACCESS_TOKEN=123 \
+            -e CONTENTFUL_WEBHOOK_SECRET=test \
             -e NOTIFY_API_KEY=development_team-12345678-1234-1234-1234-abcd12345678-12345678-1234-1234-1234-abcd12345678 \
             -e MS_GRAPH_TENANT=test \
             -e MS_GRAPH_CLIENT_ID=test \
@@ -234,9 +274,7 @@ jobs:
             -e PROC_OPS_TEAM="DSI Caseworkers" \
             -e QUALTRICS_SURVEY_URL=https://dferesearch.fra1.qualtrics.com \
             -e SUPPORT_EMAIL=email@example.gov.uk \
-            -e FAF_FRAMEWORK_ENDPOINT=http://faf.test \
             -e FAF_WEBHOOK_SECRET=test \
-            -e GHBS_HOMEPAGE_URL=https://example.com \
             ${{ needs.build_test.outputs.docker_image }} \
             bash -c "bundle exec rspec --tag flaky || bundle exec rspec --only-failure"
       - name: Get coverage from container
@@ -256,8 +294,18 @@ jobs:
     name: Checks - Produce test coverage report
     needs: [build_test, rspec, rspec_quarantine]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
 
     steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_USERNAME || github.actor }}
+          password: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Download all test coverage
@@ -272,7 +320,6 @@ jobs:
           docker cp coverage $CONTAINER_ID:/srv/app
           docker exec $CONTAINER_ID bash -c "ruby lib/code_coverage_collate.rb"
           docker cp $CONTAINER_ID:/srv/app/coverage/index.html coverage
-          docker cp $CONTAINER_ID:/srv/app/coverage/assets coverage
           docker cp $CONTAINER_ID:/srv/app/coverage/.last_run.json coverage
           docker stop $CONTAINER_ID
           docker rm $CONTAINER_ID
@@ -300,6 +347,8 @@ jobs:
     needs: collate_test_coverage
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' }}
+    permissions:
+      pull-requests: write
     steps:
       - name: Download coverage from current run
         uses: actions/download-artifact@v4
@@ -324,6 +373,9 @@ jobs:
     name: Checks - Is enums export up to date?
     needs: build_test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     if: ${{ github.event_name == 'pull_request' }}
 
     services:
@@ -341,6 +393,13 @@ jobs:
           - 6379:6379
 
     steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_USERNAME || github.actor }}
+          password: ${{ github.actor == 'dependabot[bot]' && secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+
       - name: Run check
         run: |
           docker run \
@@ -350,16 +409,14 @@ jobs:
             -e DATABASE_URL=postgres://postgres:password@postgres:5432/buy-for-your-school-test \
             -e DATABASE_CLEANER_ALLOW_REMOTE_DATABASE_URL="true" \
             -e DOCKER=true \
-            -e SELENIUM_HUB_URL=http://chrome:4444/wd/hub \
+            -e CUPRITE_BROWSER_URL=http://chrome:9222 \
             -e REDIS_URL=redis://redis:6379 \
             -e APPLICATION_URL=http://localhost:3000 \
             -e SECRET_KEY_BASE=test \
-            -e CONTENTFUL_SPACE=test \
+            -e CONTENTFUL_SPACE_ID=test \
             -e CONTENTFUL_ENVIRONMENT=master \
-            -e CONTENTFUL_DELIVERY_TOKEN=123 \
-            -e CONTENTFUL_PREVIEW_TOKEN=123 \
-            -e CONTENTFUL_ENTRY_CACHING=false \
-            -e CONTENTFUL_WEBHOOK_API_KEY=test \
+            -e CONTENTFUL_ACCESS_TOKEN=123 \
+            -e CONTENTFUL_WEBHOOK_SECRET=test \
             -e NOTIFY_API_KEY=development_team-12345678-1234-1234-1234-abcd12345678-12345678-1234-1234-1234-abcd12345678 \
             -e MS_GRAPH_TENANT=test \
             -e MS_GRAPH_CLIENT_ID=test \
@@ -374,9 +431,7 @@ jobs:
             -e PROC_OPS_TEAM="DSI Caseworkers" \
             -e QUALTRICS_SURVEY_URL=https://dferesearch.fra1.qualtrics.com \
             -e SUPPORT_EMAIL=email@example.gov.uk \
-            -e FAF_FRAMEWORK_ENDPOINT=http://faf.test \
             -e FAF_WEBHOOK_SECRET=test \
-            -e GHBS_HOMEPAGE_URL=https://example.com \
             ${{ needs.build_test.outputs.docker_image }} \
             bash -c "RAILS_ENV=test bundle exec rake enums:check"
 
@@ -396,6 +451,7 @@ jobs:
           az_credentials: ${{ secrets.AZURE_SP_CREDENTIALS }}
           container_app_name: ${{ secrets.CONTAINER_APP_NAME }}
           resource_group_name: ${{ secrets.RESOURCE_GROUP_NAME }}
+          generate_sitemap: "false"
 
   release_staging:
     name: Deploy release (Staging)
@@ -413,6 +469,7 @@ jobs:
           az_credentials: ${{ secrets.AZURE_SP_CREDENTIALS }}
           container_app_name: ${{ secrets.CONTAINER_APP_NAME }}
           resource_group_name: ${{ secrets.RESOURCE_GROUP_NAME }}
+          generate_sitemap: "false"
 
   release_production:
     name: Deploy release (Production)
@@ -430,47 +487,4 @@ jobs:
           az_credentials: ${{ secrets.AZURE_SP_CREDENTIALS }}
           container_app_name: ${{ secrets.CONTAINER_APP_NAME }}
           resource_group_name: ${{ secrets.RESOURCE_GROUP_NAME }}
-
-  data_regression_copy_to_original:
-    name: Data regression testing - trigger copy to pre-release-original-data
-    needs: release_production
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: Azure/pipelines@v1.2
-        with:
-          azure-devops-project-url: "https://dfe-ssp.visualstudio.com/S174-Get%20Help%20Buying%20for%20Schools"
-          azure-pipeline-name: "Pre-release Original Data sync"
-          azure-devops-token: ${{ secrets.AZURE_DEVOPS_TOKEN }}
-
-  data_regression_copy_to_modified:
-    name: Data regression testing - trigger copy to pre-release-modified-data
-    needs: release_production
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: Azure/pipelines@v1.2
-        with:
-          azure-devops-project-url: "https://dfe-ssp.visualstudio.com/S174-Get%20Help%20Buying%20for%20Schools"
-          azure-pipeline-name: "Pre-release Modified Data sync"
-          azure-devops-token: ${{ secrets.AZURE_DEVOPS_TOKEN }}
-
-  data_regression_migrate_modified:
-    name: Data regression testing - apply migrations to pre-release-modified-data
-    needs: [build_release, release_staging]
-    runs-on: ubuntu-latest
-    env:
-      PRE_RELEASE_MODIFIED_DATA_DB_URL: ${{ secrets.PRE_RELEASE_MODIFIED_DATA_DB_URL }}
-
-    steps:
-      - name: Run migrations against pre-release-modified-data
-        run: |
-          docker run --rm \
-            -e RAILS_ENV=production \
-            -e DATABASE_URL=${{ env.PRE_RELEASE_MODIFIED_DATA_DB_URL }} \
-            -e DOCKER=true \
-            -e SECRET_KEY_BASE=production \
-            -e APPLICATION_URL=https://www.get-help-buying-for-schools.service.gov.uk \
-            -e GHBS_HOMEPAGE_URL=https://get-help-buying-for-schools.education.gov.uk \
-            ${{ needs.build_release.outputs.docker_image }} \
-            bash -c "bundle exec rails db:migrate"      
+          generate_sitemap: "true"

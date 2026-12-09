@@ -1,0 +1,14 @@
+<%= tag.form(
+  id: "search",
+  action: "/search",
+  method: "get",
+  role: "search",
+) do %>
+  <%= render "govuk_publishing_components/components/search", {
+    name: "query",
+    value: params[:query],
+    label_text: "",
+    label_size: "s",
+    size: "large",
+  } %>
+<% end %>

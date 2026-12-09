@@ -8,22 +8,15 @@ describe Support::SyncFrameworks do
   let(:testurl2) { "https://localhost:3000/nf2" }
   let(:contentful_id_1) { "contentful-id-1" }
   let(:contentful_id_2) { "contentful-id-2" }
-  let(:framework_1_expiry) { "2026-08-31" }
-  let(:framework_2_expiry) { "2026-06-30" }
+  let(:framework_1_expiry) { "2027-08-31T00:00:00.000Z" }
+  let(:framework_2_expiry) { "2027-06-30T00:00:00.000Z" }
   let(:old_expiry_date) { "2025-11-15" }
   let(:framework_1_name) { "Framework 1" }
   let(:framework_2_name) { "Framework 2" }
 
-  before do
-    http = double("http")
-    allow(Net::HTTP).to receive(:start).and_yield(http)
-    allow(http).to receive(:request).with(an_instance_of(Net::HTTP::Get)).and_return(http_response)
-  end
-
   describe "#call" do
     context "when the request is authorized" do
-      let(:http_response) { Net::HTTPSuccess.new(1.0, "200", "OK") }
-      let(:body) do
+      let(:mock_data) do
         [
           {
             id: contentful_id_1,
@@ -31,7 +24,7 @@ describe Support::SyncFrameworks do
             cat: { ref: "energy", title: "Energy" },
             ref: "ref-1",
             title: framework_1_name,
-            expiry: "2026-08-31T00:00:00.000Z",
+            expiry: framework_1_expiry,
             url: testurl1,
             descr: "Desc",
             provider_reference: "PR-1",
@@ -42,26 +35,32 @@ describe Support::SyncFrameworks do
             cat: { ref: "catering", title: "Catering" },
             ref: "ref-2",
             title: framework_2_name,
-            expiry: "2026-06-30T00:00:00.000Z",
+            expiry: framework_2_expiry,
             url: testurl2,
             descr: "Desc",
             provider_reference: "PR-2",
           },
-        ].to_json
+        ]
       end
 
       before do
-        allow(http_response).to receive(:body).and_return(body)
+        allow(Solution).to receive(:all).and_return(mock_data)
       end
 
       context "when there are frameworks to update" do
         let(:provider_detail) { create(:frameworks_provider, short_name: "ABC") }
         let!(:existing_framework) { create(:frameworks_framework, name: framework_1_name, provider_id: provider_detail.id, faf_slug_ref: "ref-1", faf_category: "Energy", provider_end_date: Date.parse(old_expiry_date), url: testurl1, description: "Desc", source: 2, status: "dfe_approved") }
 
+        around do |example|
+          travel_to(Time.zone.local(2026, 6, 1)) do
+            example.run
+          end
+        end
+
         it "creates new frameworks and updates existing ones" do
           expect { service.call }.to change(Frameworks::Framework, :count).from(1).to(2)
-            .and(change { existing_framework.reload.provider_end_date }.from(Date.parse(old_expiry_date)).to(Date.parse(framework_1_expiry)))
-            .and(change { existing_framework.reload.contentful_id }.from(nil).to(contentful_id_1))
+          .and(change { existing_framework.reload.provider_end_date }.from(Date.parse(old_expiry_date)).to(Date.parse(framework_1_expiry)))
+          .and(change { existing_framework.reload.contentful_id }.from(nil).to(contentful_id_1))
 
           unchanged_attributes = %i[name provider_id faf_slug_ref faf_category url description source status]
 
@@ -92,16 +91,16 @@ describe Support::SyncFrameworks do
               cat: { ref: "energy", title: "Energy" },
               ref: "ref-1",
               title: framework_1_name,
-              expiry: "2026-08-31T00:00:00.000Z",
+              expiry: framework_1_expiry,
               url: testurl1,
               descr: "Desc",
               provider_reference: "PR-1",
             },
-          ].to_json
+          ]
         end
 
         before do
-          allow(http_response).to receive(:body).and_return(body_new_framework)
+          allow(Solution).to receive(:all).and_return(body_new_framework)
         end
 
         it "creates activity log with creation date of today and contentful_id in created event" do
@@ -150,12 +149,12 @@ describe Support::SyncFrameworks do
               cat: { ref: "energy", title: "Energy" },
               ref: "ref-1",
               title: framework_1_name,
-              expiry: "2026-08-31T00:00:00.000Z",
+              expiry: framework_1_expiry,
               url: testurl1,
               descr: "Desc",
               provider_reference: "PR-1",
             },
-          ].to_json
+          ]
         end
         let!(:existing_framework) do
           create(:frameworks_framework,
@@ -172,7 +171,7 @@ describe Support::SyncFrameworks do
         end
 
         before do
-          allow(http_response).to receive(:body).and_return(body_single_framework)
+          allow(Solution).to receive(:all).and_return(body_single_framework)
         end
 
         it "matches by contentful_id even when name has changed" do
@@ -298,16 +297,16 @@ describe Support::SyncFrameworks do
               cat: { ref: "energy", title: "Energy" },
               ref: "ref-1",
               title: framework_1_name, # Same name as legacy_framework
-              expiry: "2026-08-31T00:00:00.000Z",
+              expiry: framework_1_expiry,
               url: testurl1,
               descr: "Desc",
               provider_reference: "PR-1",
             },
-          ].to_json
+          ]
         end
 
         before do
-          allow(http_response).to receive(:body).and_return(body_single_framework)
+          allow(Solution).to receive(:all).and_return(body_single_framework)
         end
 
         it "matches legacy record by name+provider and populates contentful_id (does not create duplicate)" do
@@ -344,16 +343,16 @@ describe Support::SyncFrameworks do
               cat: { ref: "energy", title: "Energy" },
               ref: "ref-1",
               title: framework_1_name,
-              expiry: "2026-08-31T00:00:00.000Z",
+              expiry: framework_1_expiry,
               url: testurl1,
               descr: "Desc",
               provider_reference: "PR-1",
             },
-          ].to_json
+          ]
         end
 
         before do
-          allow(http_response).to receive(:body).and_return(body_single_framework)
+          allow(Solution).to receive(:all).and_return(body_single_framework)
         end
 
         it "assigns contentful_id only to the first matching record" do
@@ -392,16 +391,16 @@ describe Support::SyncFrameworks do
               cat: { ref: "energy", title: "Energy" },
               ref: "ref-1",
               title: framework_1_name, # Same name as archived_framework
-              expiry: "2026-08-31T00:00:00.000Z",
+              expiry: framework_1_expiry,
               url: testurl1,
               descr: "Desc",
               provider_reference: "PR-1",
             },
-          ].to_json
+          ]
         end
 
         before do
-          allow(http_response).to receive(:body).and_return(body_new_framework)
+          allow(Solution).to receive(:all).and_return(body_new_framework)
         end
 
         it "creates new framework instead of updating archived one" do

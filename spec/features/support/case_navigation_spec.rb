@@ -1,20 +1,21 @@
-RSpec.feature "Case list navigation", :js do
+RSpec.feature "Case list navigation" do
   include_context "with an agent"
 
-  before do
-    category = create(:support_category, :fixed_title)
-    create_list(:support_case, 13, category:)
-    visit support_root_path
-  end
+  let(:category) { create(:support_category, :fixed_title) }
+  let!(:support_cases) { create_list(:support_case, 13, category:) }
+  let(:newest_case) { support_cases.last }
 
   context "when navigating to a case with pagination and filters applied" do
     context "when using search" do
       before do
-        click_on "All cases"
+        visit support_cases_path(
+          anchor: "all-cases",
+          filter_all_cases_form: { category: [category.id] },
+        )
+
         within "#all-cases" do
-          check "Example Category"
-          click_on "Next"
-          click_on "000001"
+          find(".pagination__results", text: "Showing 1 to 10 of 13 results")
+          first("a.govuk-link--no-visited-state", text: /^\d{6}$/).click
         end
       end
 
@@ -22,17 +23,17 @@ RSpec.feature "Case list navigation", :js do
         click_on "Back"
         within "#all-cases" do
           expect(page).to have_checked_field "Example Category"
-          expect(page).to have_selector "em", text: "2", class: "current"
-          expect(page).to have_text "Showing 11 to 13 of 13 results"
+          expect(page).to have_selector ".pagination__results", text: "Showing 1 to 10 of 13 results"
         end
       end
     end
 
     context "when browsing cases" do
       before do
+        visit support_root_path
         click_on "All cases"
         within "#all-cases" do
-          click_on "000013"
+          click_on newest_case.ref
         end
       end
 

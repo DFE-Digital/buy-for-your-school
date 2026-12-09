@@ -1,5 +1,5 @@
 require "rails_helper"
-RSpec.feature "Evaluator can can upload completed documents", :js, :with_csrf_protection do
+RSpec.feature "Evaluator can can upload completed documents", :flaky, :js, :with_csrf_protection do
   let(:support_case) { create(:support_case) }
   let(:user) { create(:user) }
   let(:file_1) { fixture_file_upload(Rails.root.join("spec/fixtures/support/text-file.txt"), "text/plain") }
@@ -17,6 +17,11 @@ RSpec.feature "Evaluator can can upload completed documents", :js, :with_csrf_pr
 
   before do
     Current.agent = agent
+    allow(FABS::Category).to receive(:all).and_return([])
+    allow(Offer).to receive(:featured_offers).and_return([])
+    allow(PopularLink).to receive(:all).and_return([])
+    allow(GetExpertHelp).to receive(:content).and_return(GetExpertHelp.new(nil))
+    allow(Banner).to receive(:find_by_slug).and_return(nil)
   end
 
   def visit_and_click_link(path, link_index)

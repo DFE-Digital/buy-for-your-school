@@ -129,6 +129,7 @@ en:
             procurement_amount:
               blank: Enter how much the school will be spending. The number must be greater than 0.
               greater_than: The number must be greater than 0
+              less_than_or_equal_to: The amount entered exceeds the maximum procurement value. Enter a number less than 99,999,999
               not_a_number: Enter a valid number
             other_category:
               blank: Enter the procurement category
@@ -192,7 +193,7 @@ en:
                 blank: Enter the estimated annual usage in kilowatt hours
                 not_a_number: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
                 greater_than_or_equal_to: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
-                less_than: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
+                less_than_or_equal_to: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
             maximum_mprn_per_organisation: Maximum number of MPRNs reached
             error_unique: This MPRN is already registered with Energy for Schools. Contact dfe-energy.services-team@education.gov.uk to resolve the matter
         energy/electricity_meter:
@@ -219,7 +220,7 @@ en:
                 blank: Enter the estimated annual usage in kilowatt hours
                 not_a_number: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
                 greater_than_or_equal_to: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
-                less_than: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
+                less_than_or_equal_to: Estimated annual usage in kilowatt hours must be a number between 1 and 1,000,000. For example, 93,800
             maximum_mpan_per_organisation: Maximum number of MPANs reached
             error_unique: This MPAN is already registered with Energy for Schools. Contact dfe-energy.services-team@education.gov.uk to resolve the matter
         energy/email_template_configuration:
@@ -229,22 +230,21 @@ en:
             support_email_templates_id:
               blank: Select any one email template
           invalid_email_ids: Please enter valid email addresses separated by semicolons
-
-  request:
-    rules:
-      procurement_amount: "" # Omitted
-      special_requirements_choice: "" # Omitted
-      special_requirements: "" # Omitted
-
-    errors:
-      rules:
-        procurement_amount:
-          invalid: Enter a valid number
-          too_large: The amount cannot be larger than 99,999,999.99
-        special_requirements_choice:
-          missing: Select whether you want to tell us about any special requirements
-        special_requirements:
-          missing: Enter what your requirements are
+        energy/register_your_interest:
+          attributes:
+            name:
+              blank: Enter your full name
+            email:
+              blank: Enter your email address
+            phone_number:
+              blank: Enter your contact telephone number
+              invalid: Enter a telephone number, like 07155487611
+            mat_uid:
+              blank: Select a multi-academy trust
+            switch_gas:
+              inclusion: Choose whether you want to switch gas or not
+            switch_electricity:
+              inclusion: Choose whether you want to switch electricity or not
 
   # Find a Framework support request form
   framework_request:
@@ -258,49 +258,7 @@ en:
           group: Select whether this is the Group or Trust you're buying for
         procurement_amount:
           invalid: Enter a valid number
-          too_large: The amount cannot be larger than 99,999,999.99
-
-  support_request:
-    rules:
-      phone_number: Your phone number
-      message_body: "" # Omitted
-      category_id: The type of procurement
-      school_urn: "" # Omitted
-      procurement_amount: "" # Omitted
-      special_requirements_choice: "" # Omitted
-      special_requirements: "" # Omitted
-
-    errors:
-      rules:
-        phone_number:
-          missing: is missing
-          # rules as follows; (i) permits empty string for no entry, (ii) 0 followed by 9 or 10 digits, OR +44 followed by 9 or 10 digits, with the digit immediately following one of [12378] (iii) no spaces at any point in the number
-          format?: must have no spaces and begin with a 0 or +44, with a minimum of 10 and maximum 12 digits
-          # value in schema set to 13 as includes the + in +44
-          max_size?: "can not have more than 12 digits"
-        message_body:
-          missing: You must tell us how we can help
-        category_id:
-          no_spec: is required if you do not select an existing specification
-        school_urn:
-          missing: You must select a school
-        procurement_amount:
-          invalid: Enter a valid number
-          too_large: The amount cannot be larger than 9,999,999.99
-        special_requirements_choice:
-          missing: Select yes if you have access needs
-        special_requirements:
-          missing: Enter your access needs
-
-  # Find a Framework support request form
-  download_specification:
-    rules:
-      finished: "" # Omitted
-
-    errors:
-      rules:
-        finished:
-          bool?: Select if you want your specification to be marked as 'finished'
+          too_large: The amount entered exceeds the maximum procurement value. Enter a number less than 99,999,999
 
   # Feedback form
   feedback:
@@ -318,31 +276,6 @@ en:
         email:
           missing: Enter an email in the correct format. For example, 'someone@school.sch.uk'.
           format?: Enter an email in the correct format. For example, 'someone@school.sch.uk'.
-
-  # New journey form
-  new_journey:
-    rules:
-      category: "" # Omitted
-      name: "" # Omitted
-
-    errors:
-      rules:
-        category:
-          missing: Select what you are buying
-        name:
-          missing: Enter a name for your specification
-          max_size?: The name must be 30 characters or less
-
-  # Edit journey form
-  edit_journey:
-    rules:
-      name: "" # Omitted
-
-    errors:
-      rules:
-        name:
-          missing: Enter a name for your specification
-          max_size?: The name must be 30 characters or less
 
   # Exit survey form
   exit_survey:
@@ -401,6 +334,9 @@ en:
       gas_current_supplier: ""
       gas_current_supplier_other: ""
       gas_current_contract_end_date: ""
+      gas_current_contract_end_date_day: ""
+      gas_current_contract_end_date_month: ""
+      gas_current_contract_end_date_year: ""
     errors:
       rules:
         gas_current_supplier:
@@ -408,14 +344,23 @@ en:
         gas_current_supplier_other:
           missing: Enter a supplier name
         gas_current_contract_end_date:
-          missing: Enter a contract end date
-          invalid_date: Enter a valid date
+          invalid_date: Contract end date must be a real date
           invalid_range: Enter a contract end date that’s no more than 1 year prior to and no more than 5 years from today’s date
+          missing: Enter a contract end date
+        gas_current_contract_end_date_day:
+          missing_day: Enter a day
+        gas_current_contract_end_date_month:
+          missing_month: Enter a month
+        gas_current_contract_end_date_year:
+          missing_year: Enter a year
   electric_supplier_form:
     rules:
       electric_current_supplier: ""
       electric_current_supplier_other: ""
       electric_current_contract_end_date: ""
+      electric_current_contract_end_date_day: ""
+      electric_current_contract_end_date_month: ""
+      electric_current_contract_end_date_year: ""
     errors:
       rules:
         electric_current_supplier:
@@ -423,9 +368,16 @@ en:
         electric_current_supplier_other:
           missing: Enter a supplier name
         electric_current_contract_end_date:
-          missing: Enter a contract end date
-          invalid_date: Enter a valid date
+          invalid_date: Contract end date must be a real date
           invalid_range: Enter a contract end date that’s no more than 1 year prior to and no more than 5 years from today’s date
+          missing: Enter a contract end date
+        electric_current_contract_end_date_day:
+          missing_day: Enter a day
+        electric_current_contract_end_date_month:
+          missing_month: Enter a month
+        electric_current_contract_end_date_year:
+          missing_year: Enter a year
+
   gas_bill_consolidation_form:
     rules:
       gas_bill_consolidation: ""

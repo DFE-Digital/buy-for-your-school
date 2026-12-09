@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
+require "sidekiq/web"
+require "sidekiq/cron/web"
+
 Rails.application.routes.draw do
-  root to: redirect(ENV.fetch("GHBS_HOMEPAGE_URL"), status: 301)
+  root "categories#index"
 
   # DfE analytics
   post "/dfe_analytics_events", to: "dfe_analytics_events#create"
@@ -10,7 +13,6 @@ Rails.application.routes.draw do
   get "health_check" => "application#health_check"
   get "maintenance" => "application#maintenance"
   resource :cookie_preferences, only: %i[show edit update]
-  resources :design, only: %i[index show]
   get "/pages/:page", to: "static_pages#show"
 
   # CMS entrypoints
@@ -28,6 +30,7 @@ Rails.application.routes.draw do
 
   # Errors
   get "/404", to: "errors#not_found"
+  get "/406", to: "errors#not_acceptable"
   get "/422", to: "errors#unacceptable"
   get "/500", to: "errors#internal_server_error"
 
@@ -43,48 +46,18 @@ Rails.application.routes.draw do
   # Referrals
   namespace :referrals do
     get "/rfh/:referral_path", to: "referrals#rfh"
-    get "/specify/:referral_path", to: redirect(ENV.fetch("GHBS_HOMEPAGE_URL"), status: 301)
+    get "/specify/:referral_path", to: redirect("/", status: 301)
     get "/faf/:referral_path", to: "referrals#faf"
   end
 
-  # Contentful
+  # Automated testing API
   namespace :api do
-    namespace :contentful do
-      post "auth" => "base#auth"
-      post "entry_updated" => "entries#changed"
-      post "category" => "categories#changed"
-      resources :pages, only: %i[create destroy]
-    end
-
-    namespace :find_a_framework do
-      post "framework" => "frameworks#changed"
-    end
-
-    namespace :user_journeys do
-      post "step" => "step#create"
-    end
-  end
-
-  # Create a specification (Specify) decommissioned → group all redirects to FABS
-  scope do
-    %w[
-      dashboard
-      create_a_specification
-      profile
-      submit
-    ].each do |path|
-      match "/#{path}(*rest)", to: redirect(ENV.fetch("GHBS_HOMEPAGE_URL"), status: 301), via: :all
-    end
-
-    match "/:prefix/*rest",
-          to: redirect(ENV.fetch("GHBS_HOMEPAGE_URL"), status: 301),
-          via: :all,
-          constraints: { prefix: /(journeys|support-requests|support-request-submissions|preview|feedback)/ }
+    get "solutions", to: "solutions#index"
   end
 
   # Request for help
   scope module: "framework_requests" do
-    resources :framework_requests, only: %i[index show], path: "procurement-support" do
+    resources :framework_requests, only: %i[show], path: "procurement-support" do
       collection do
         post "/start", to: "start#create"
 
@@ -489,7 +462,6 @@ Rails.application.routes.draw do
 
   resources :usability_surveys, only: %i[new create]
 
-  require "sidekiq/web"
   if Rails.env.production?
     Sidekiq::Web.use Rack::Auth::Basic do |username, password|
       username == ENV["SIDEKIQ_USERNAME"] && password == ENV["SIDEKIQ_PASSWORD"]
@@ -506,12 +478,31 @@ Rails.application.routes.draw do
   end
   mount flipper_app, at: "/flipper"
 
-  # Energy
-  # Pre-sign-in
-  get "/energy/start", to: "energy/onboarding#start", as: "energy_start"
-  get "/energy/guidance", to: "energy/onboarding#guidance", as: "energy_guidance"
+  # Static pages are served from Contentful via pages#show
+  get "/energy/start", to: "pages#show", as: :energy_start, defaults: { slug: "energy/start" }
+  get "/energy/guidance", to: "pages#show", as: :energy_guidance, defaults: { slug: "energy/guidance" }
+  get "/energy/before-you-start", to: "pages#show", as: :energy_before_you_start, defaults: { slug: "energy/before-you-start" }
   get "/energy/onboarding/guidance", to: redirect("/energy/guidance")
-  get "/energy/before-you-start", to: "energy/onboarding#before_you_start", as: "energy_before_you_start"
+  get "/procurement-support", to: "pages#show", as: :framework_requests, defaults: { slug: "procurement-support" }
+
+  scope "/energy/register-your-interest", module: "energy/register_your_interests", as: "energy_register_your_interest" do
+    get "/", to: "names#index", as: ""
+    post "/", to: "names#create"
+    get "/email", to: "emails#index", as: "email"
+    post "/email", to: "emails#create"
+    get "/phone-number", to: "phone_numbers#index", as: "phone_number"
+    post "/phone-number", to: "phone_numbers#create"
+    get "/mat-search", to: "mats#search", as: "mat_search"
+    get "/mat", to: "mats#index", as: "mat"
+    post "/mat", to: "mats#create"
+    get "/gas", to: "gas#index", as: "gas"
+    post "/gas", to: "gas#create"
+    get "/electricity", to: "electricities#index", as: "electricity"
+    post "/electricity", to: "electricities#create"
+    get "/check-your-answers", to: "check_your_answers#show", as: "check_your_answers"
+    post "/check-your-answers", to: "check_your_answers#update"
+    get "/confirmation", to: "confirmations#show", as: "confirmation"
+  end
 
   # School selection
   get "/energy/which-school-buying-for", to: "energy/school_selections#show", as: "energy_school_selection"
@@ -576,6 +567,14 @@ Rails.application.routes.draw do
     delete "/energy/remove-#{vals[1]}/:case_id/:org_id/:id", to: "energy/#{vals[2]}#destroy", as: "delete_energy_case_org_#{vals[3]}"
   end
   # rubocop:enable Layout/SpaceInsideArrayPercentLiteral
+
+  # Temporary local gas price PDF previews using the sample pricing fixtures
+  if Rails.env.development?
+    get "/energy/gas-price-update-previews", to: "energy/gas_price_update_previews#index", as: :energy_gas_price_update_previews
+    get "/energy/gas-price-update-previews/single-meter", to: "energy/gas_price_update_previews#single_meter", as: :energy_gas_price_update_preview_single_meter
+    get "/energy/gas-price-update-previews/multi-meter", to: "energy/gas_price_update_previews#multi_meter", as: :energy_gas_price_update_preview_multi_meter
+    get "/energy/gas-price-update-previews/nine-meters", to: "energy/gas_price_update_previews#nine_meters", as: :energy_gas_price_update_preview_nine_meters
+  end
 
   # Cec
   namespace :cec do
@@ -642,6 +641,26 @@ Rails.application.routes.draw do
     end
   end
 
-  # Routes any/all Contentful Pages that are mirrored in t.pages
-  get ":slug", to: "pages#show"
+  # FABS routes
+  get "/solutions", to: redirect("/", status: 301)
+  resources :categories, only: %i[index show], param: :slug do
+    resources :solutions, only: %i[show], param: :slug, path: ""
+  end
+  resources :solutions, only: %i[show], param: :slug
+
+  resources :contentful_webhooks, only: %i[create]
+
+  get "/search", to: "search#index"
+  post "/events", to: "events#create"
+
+  resources :page_feedbacks, only: [:create] do
+    collection do
+      get "new", to: "page_feedbacks#new", as: :new         # "Is this page useful?"
+      get "ask_feedback", to: "page_feedbacks#ask_feedback" # "Do you want to provide feedback?"
+      get "form", to: "page_feedbacks#form"                 # feedback textarea
+    end
+  end
+
+  # Catch-all for Contentful pages; must stay last so it doesn't shadow the routes above
+  get ":slug", to: "pages#show", as: :page, format: false, constraints: { slug: /[\w-]+(?:\/[\w-]+)?/ }
 end

@@ -29,10 +29,11 @@ describe "Agent can change case summary", :js do
       fill_in "Description of next key date", with: "Key event"
       click_button "Continue"
       click_button "Save"
-      sleep 0.5
     end
 
     it "persists the changes" do
+      expect(page).to have_current_path(support_case_path(support_case), ignore_query: true)
+      expect(page).to have_content("10/08/2023")
       expect(support_case.reload.support_level).to eq("L4")
       expect(support_case.reload.procurement_stage.key).to eq("tender_preparation")
       expect(support_case.reload.value).to eq(123.32)
@@ -105,10 +106,11 @@ describe "Agent can change case summary", :js do
       fill_in "Description of next key date", with: "Key event"
       click_button "Continue"
       click_button "Save"
-      sleep 0.5
     end
 
     it "persists the changes" do
+      expect(page).to have_current_path(support_case_path(support_case), ignore_query: true)
+      expect(page).to have_content("On Hold")
       expect(support_case.reload.support_level).to eq("L6")
       expect(support_case.reload.state).to eq("on_hold")
     end
@@ -124,7 +126,7 @@ describe "Agent can change case summary", :js do
 
     def expect_fields_disabled(fields)
       fields.each do |field|
-        expect(page.find(field)["disabled"]).to eq("true")
+        expect(page.find(field)).to be_disabled
       end
     end
 
@@ -170,7 +172,7 @@ describe "Agent can change case summary", :js do
       ]
       expect_fields_disabled(disabled_fields)
 
-      expect(page.find("#case-summary-procurement-stage-id-field")["disabled"]).to eq("false")
+      expect(page.find("#case-summary-procurement-stage-id-field")).not_to be_disabled
     end
 
     it "show only onboarding stages" do

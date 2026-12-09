@@ -6,6 +6,7 @@ class ApplicationController < ActionController::Base
   include Pundit::Authorization
   include InsightsTrackable
   include ExceptionDataPrepareable
+  include FeatureFlagTracking
 
   default_form_builder GOVUKDesignSystemFormBuilder::FormBuilder
 
@@ -27,7 +28,7 @@ class ApplicationController < ActionController::Base
 
 protected
 
-  helper_method :current_user, :cookie_policy, :internal_portal?, :google_analytics_id, :hosted_development?, :hosted_production?, :hosted_staging?, :record_ga?, :engagement_portal?, :support_portal?, :frameworks_portal?, :cec_portal?, :current_url_b64, :header_link
+  helper_method :current_user, :cookie_policy, :internal_portal?, :google_analytics_id, :hosted_development?, :hosted_production?, :hosted_staging?, :record_ga?, :engagement_portal?, :support_portal?, :frameworks_portal?, :cec_portal?, :current_url_b64
 
   # @return [User, Guest]
   #
@@ -46,25 +47,6 @@ protected
     redirect_to cms_signin_path, notice: I18n.t("banner.session.visitor")
   end
 
-  # @return [Journey]
-  #
-  def current_journey
-    journey_id = params[:journey_id].presence || params[:id]
-    @current_journey ||= JourneyPresenter.new(Journey.find(journey_id))
-  end
-
-  # `Before Action` on:
-  #   - steps_controller
-  #   - answers_controller
-  #   - journeys_controller
-  #   - specifications_controller
-  #
-  def check_user_belongs_to_journey?
-    return true if current_journey.user == current_user
-
-    render "errors/not_found", status: :not_found
-  end
-
   def support_portal?
     portal_namespace.to_s.inquiry.support?
   end
@@ -77,10 +59,6 @@ protected
     portal_namespace.to_s.inquiry.frameworks?
   end
 
-  def procurement_support_portal?
-    portal_namespace.to_s.inquiry.procurement_support?
-  end
-
   def cec_portal?
     portal_namespace.to_s.inquiry.cec?
   end
@@ -90,11 +68,13 @@ protected
   end
 
   def google_analytics_id
+    return unless Rails.env.production?
+
     if hosted_development?
       "G-JHQ4K916N1"
     elsif hosted_staging?
       "G-8770N0RLNE"
-    elsif hosted_production?
+    else
       "G-PT4157VC9D"
     end
   end
@@ -105,10 +85,6 @@ protected
 
   def hosted_development?
     request.url.starts_with?("https://dev.")
-  end
-
-  def hosted_production?
-    request.url.starts_with?("https://www.")
   end
 
   def hosted_staging?
@@ -125,12 +101,6 @@ protected
 
   def cookie_policy
     CookiePolicy.new(cookies)
-  end
-
-  def header_link
-    return framework_requests_path if procurement_support_portal?
-
-    root_path
   end
 
   def current_url_b64(tab = nil)
@@ -155,6 +125,8 @@ protected
       .with_request_details(request)
       .with_response_details(response)
       .with_data(text: params[:commit])
+
+    with_feature_flag_context(event)
 
     DfE::Analytics::SendEvents.do([event])
   end

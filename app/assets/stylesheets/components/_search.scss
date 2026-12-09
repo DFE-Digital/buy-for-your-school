@@ -1,0 +1,30 @@
+// Override left padding for search input
+.gem-c-search__input[type="search"] {
+  padding-left: govuk-spacing(3);
+}
+
+// Increase contrast for search input placeholder
+.gem-c-search__input[type="search"]::placeholder {
+  color: govuk-colour("black", $variant: "tint-25");
+  opacity: 1;
+}
+
+// Hide non accessible label error
+.gem-c-search__label--white {
+  display: none;
+}
+
+.results-count {
+  display: flex;
+  justify-content: end;
+  color: #505a5f;
+}
+
+.search-results-section .chevron-card:first-child {
+  border-top: 1px solid $govuk-border-colour;
+  padding-top: 5px;
+}
+
+.search-results-section .chevron-card:first-child .chevron-card__wrapper {
+  padding-top: 19px;
+}

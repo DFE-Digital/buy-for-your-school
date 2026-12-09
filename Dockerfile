@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 # Base
 # ------------------------------------------------------------------------------
-FROM ruby:3.3.8-slim AS base
+FROM ruby:4.0.6-slim AS base
 
 ENV TZ="Europe/London"
 
@@ -9,23 +9,19 @@ RUN \
   apt-get update && \
   apt-get install -qq -y --fix-missing --no-install-recommends \
     build-essential \
-    curl \
     git \
     gnupg2 \
     libpq-dev \
     libyaml-dev \
-    lmodern \
     nodejs \
     npm \
-    texlive \
-    texlive-latex-recommended \
-    wget \
     pdftk-java \
+    libpng16-16t64 \
+    libxrender1 \
+    libfontconfig1 \
+    libfreetype6 \
+    libx11-6 \
     && \
-  curl --silent --location --output pandoc.deb \
-    https://github.com/jgm/pandoc/releases/download/2.14.2/pandoc-2.14.2-1-amd64.deb && \
-  apt-get install -qq -y --fix-missing --no-install-recommends ./pandoc.deb && \
-  rm pandoc.deb && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/* && \
   ln -s /usr/bin/pdftk-java /usr/local/bin/pdftk && \
@@ -35,7 +31,7 @@ RUN \
 # ------------------------------------------------------------------------------
 # Assets
 # ------------------------------------------------------------------------------
-FROM node:22.4.1-alpine AS assets
+FROM node:24.18.1-alpine AS assets
 
 ARG NODE_ENV=production
 
@@ -79,6 +75,7 @@ RUN \
 COPY config.ru ${APP_HOME}/config.ru
 COPY Rakefile ${APP_HOME}/Rakefile
 COPY public ${APP_HOME}/public
+COPY vendor ${APP_HOME}/vendor
 COPY bin ${APP_HOME}/bin
 COPY script ${APP_HOME}/script
 COPY lib ${APP_HOME}/lib
@@ -95,7 +92,7 @@ COPY --from=assets /deps/node_modules $APP_HOME/node_modules
 
 RUN \
   yarn config set ignore-engines true && \
-  RAILS_ENV=${RAILS_ENV} SECRET_KEY_BASE=key GHBS_HOMEPAGE_URL=https://example.com bundle exec rake assets:precompile
+  RAILS_ENV=${RAILS_ENV} SECRET_KEY_BASE=key bundle exec rake assets:precompile
 
 COPY ./docker-entrypoint.sh /
 
