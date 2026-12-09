@@ -4,6 +4,7 @@ module Evaluation
     before_action :check_user_is_evaluator
     before_action { @back_url = evaluation_task_path(@current_case) }
     before_action :uploaded_files
+
     def show
       @document_uploader = @current_case.document_uploader
     end
@@ -24,7 +25,7 @@ module Evaluation
     end
 
     def destroy
-      @uploaded_document = Support::EvaluatorsUploadDocument.find(params[:document_id])
+      @uploaded_document = @current_case.evaluators_upload_documents.find(params[:document_id])
       @support_document = Support::Document.find(@uploaded_document.attachable_id)
       @back_url = evaluation_upload_completed_document_path(@current_case)
       return unless params[:confirm]
@@ -49,6 +50,7 @@ module Evaluation
 
       @current_evaluator = Support::Evaluator.where("support_case_id = ? AND LOWER(email) = LOWER(?)", params[:case_id], current_user.email).first
     end
+
     def set_current_case
       @current_case = Support::Case.find(params[:case_id])
       @evaluation_due_date = @current_case.evaluation_due_date? ? @current_case.evaluation_due_date.strftime("%d %B %Y") : nil
