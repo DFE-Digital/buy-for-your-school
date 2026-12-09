@@ -6,7 +6,7 @@ module Energy
     before_action { @back_url = energy_school_selection_path }
 
     def show
-      @display_name = selected_sat&.name || @support_organisation.name
+      @display_name = @support_organisation.single_academy_trust&.name || @support_organisation.name
     end
 
     def update

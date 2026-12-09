@@ -94,7 +94,16 @@ RSpec.describe Energy::OnboardingCaseOrganisation, type: :model do
       end
     end
 
-    context "when the user selected the school" do
+    context "when the user selected the school within the SAT" do
+      let(:selected_trust_type) { nil }
+
+      it "is the SAT name" do
+        expect(onboarding_case_organisation.display_name).to eq("Sunny Single Academy Trust")
+      end
+    end
+
+    context "when the school is not in a SAT" do
+      let(:school) { create(:support_organisation, name: "Sunny Primary School", trust_code: nil) }
       let(:selected_trust_type) { nil }
 
       it "is the school name" do

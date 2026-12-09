@@ -88,12 +88,12 @@ describe "Switch energy authorisation", :js do
       Energy::OnboardingCaseOrganisation.last
     end
 
-    it "shows the SAT name when the SAT was selected, otherwise the school name" do
+    it "shows the SAT name whether the SAT or the school within it was selected" do
       visit school_type_energy_authorisation_path(id: sat_school.urn, type: "single", trust_uid: sat.uid)
       expect(page).to have_css(".govuk-caption-l", text: sat.name)
 
       visit school_type_energy_authorisation_path(id: sat_school.urn, type: "single")
-      expect(page).to have_css(".govuk-caption-l", text: sat_school.name)
+      expect(page).to have_css(".govuk-caption-l", text: sat.name)
     end
 
     it "is SAT when the SAT was selected" do

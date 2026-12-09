@@ -417,4 +417,19 @@ RSpec.describe Energy::TaskList do
       end
     end
   end
+
+  describe "#org_name" do
+    it "is the school name for a school not in a SAT" do
+      expect(task_list.org_name).to eq(support_organisation.name)
+    end
+
+    context "when the school is in a Single Academy Trust" do
+      let(:sat) { create(:support_establishment_group, name: "Sunny Single Academy Trust", establishment_group_type: create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE)) }
+      let(:support_organisation) { create(:support_organisation, urn: 100_253, trust_code: sat.uid) }
+
+      it "is the SAT name" do
+        expect(task_list.org_name).to eq("Sunny Single Academy Trust")
+      end
+    end
+  end
 end

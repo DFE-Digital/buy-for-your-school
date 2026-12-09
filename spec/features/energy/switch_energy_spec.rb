@@ -48,20 +48,26 @@ describe "User can update energy type", :js do
     }.from(1).to(0)
   end
 
-  context "when the user selected a Single Academy Trust" do
+  context "when the school is in a Single Academy Trust" do
     let(:sat) { create(:support_establishment_group, name: "Sunny Single Academy Trust", establishment_group_type: create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE)) }
     let(:support_organisation) { create(:support_organisation, urn: 100_253, name: "Sunny Primary School", trust_code: sat.uid) }
-    let(:case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, selected_trust_type: :sat) }
+    let(:case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, selected_trust_type:) }
 
-    specify "the SAT name is shown instead of the school name" do
-      Current.user = user
-      user_exists_in_dfe_sign_in(user:)
-      user_is_signed_in(user:)
+    [:sat, nil].each do |trust_type|
+      context "when the user selected #{trust_type ? 'the SAT' : 'the school within the SAT'}" do
+        let(:selected_trust_type) { trust_type }
 
-      visit energy_case_switch_energy_path(onboarding_case, case_organisation)
+        specify "the SAT name is shown instead of the school name" do
+          Current.user = user
+          user_exists_in_dfe_sign_in(user:)
+          user_is_signed_in(user:)
 
-      expect(page).to have_css(".govuk-caption-l", text: "Sunny Single Academy Trust")
-      expect(page).not_to have_text("Sunny Primary School")
+          visit energy_case_switch_energy_path(onboarding_case, case_organisation)
+
+          expect(page).to have_css(".govuk-caption-l", text: "Sunny Single Academy Trust")
+          expect(page).not_to have_text("Sunny Primary School")
+        end
+      end
     end
   end
 end

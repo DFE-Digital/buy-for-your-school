@@ -101,9 +101,9 @@ class Energy::OnboardingCaseOrganisation < ApplicationRecord
     single_academy_trust || onboardable
   end
 
-  # Name shown in the journey: the SAT's name when the user selected the SAT, otherwise the school's name
+  # Name shown in the journey: the SAT's name for a school in a Single Academy Trust, otherwise the school's name
   def display_name
-    @display_name ||= (selected_trust_type_sat? && single_academy_trust&.name) || name
+    @display_name ||= single_academy_trust&.name || name
   end
 
   delegate :name, to: :onboardable
