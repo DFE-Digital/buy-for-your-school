@@ -32,4 +32,20 @@ describe "VAT person responsible", :js do
     expect(page).to have_text("VAT contact information")
     expect(page).not_to have_text("Select yes if these are the correct details for VAT purposes")
   end
+
+  context "when the school is part of a Single Academy Trust" do
+    let(:sat_type) { create(:support_establishment_group_type, code: Support::EstablishmentGroupType::SAT_CODE) }
+    let(:sat) { create(:support_establishment_group, :with_address, establishment_group_type: sat_type) }
+    let(:support_organisation) { create(:support_organisation, :with_address, urn: 100_253, trust_code: sat.uid) }
+
+    specify "the SAT/trust address is used for VAT purposes" do
+      expect(page).to have_text("Boundary House Shr")
+      expect(page).not_to have_text("St James's Passage")
+
+      choose "Yes"
+      click_button "Save and continue"
+      expect(page).not_to have_text("Select yes if these are the correct details for VAT purposes")
+      expect(case_organisation.reload.vat_person_address).to eq(sat.address)
+    end
+  end
 end

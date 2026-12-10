@@ -17,7 +17,7 @@ class Energy::TaskList
   end
 
   def org_name
-    case_org.name
+    case_org.display_name
   end
 
   def call

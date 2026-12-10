@@ -10,8 +10,8 @@ module Energy
 
     def update
       if validation.success?
-        if @onboarding_case_organisation.onboardable.trust_code.blank? && validation.to_h[:vat_alt_person_address].blank?
-          form_data = validation.to_h.merge(vat_alt_person_address: @organisation_detail.address)
+        if validation.to_h[:vat_alt_person_address].blank?
+          form_data = validation.to_h.merge(vat_alt_person_address: @onboarding_case_organisation.education_provider.address)
         else
           form_data = validation.to_h
         end

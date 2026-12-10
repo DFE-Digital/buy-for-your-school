@@ -18,9 +18,9 @@ module Energy
           # User has selected a single school
           redirect_to school_type_energy_authorisation_path(id:, type: "single")
         when "uid"
-          # User has selected a Trust so show MAT school picker
-          if Flipper.enabled?(:allow_mat_flow)
-            redirect_to energy_mat_school_picker_path(uid: id)
+          # User has selected a trust: a SAT continues with its school, a MAT is directed to register interest
+          if (sat_school_urn = single_academy_trust_school_urn(id))
+            redirect_to school_type_energy_authorisation_path(id: sat_school_urn, type: "single", trust_uid: id)
           else
             redirect_to energy_service_availability_path(id:)
           end
@@ -33,6 +33,14 @@ module Energy
     end
 
   private
+
+    def single_academy_trust_school_urn(uid)
+      trust = Support::EstablishmentGroup.find_sat_by_uid(uid)
+      return unless trust
+
+      schools = trust.organisations.active
+      schools.first.urn if schools.one?
+    end
 
     def select_schools
       valid_urns = @valid_support_organisation.pluck(:urn)

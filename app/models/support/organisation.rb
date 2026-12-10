@@ -70,6 +70,10 @@ module Support
       establishment_type&.name
     end
 
+    def single_academy_trust
+      Support::EstablishmentGroup.find_sat_by_uid(trust_code)
+    end
+
     def local_authority_legacy
       return unless super
 

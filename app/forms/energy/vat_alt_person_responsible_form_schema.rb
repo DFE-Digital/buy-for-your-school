@@ -24,6 +24,6 @@ class Energy::VatAltPersonResponsibleFormSchema < Schema
   end
 
   rule(:vat_alt_person_address) do
-    key.failure(:missing) if organisation.trust_code.present? && (value.blank? || value == {})
+    key.failure(:missing) if organisation.trust_code.present? && organisation.single_academy_trust.nil? && (value.blank? || value == {})
   end
 end

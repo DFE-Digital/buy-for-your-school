@@ -16,7 +16,7 @@ module Energy
             vat_person_first_name: current_user.first_name,
             vat_person_last_name: current_user.last_name,
             vat_person_phone: @tel,
-            vat_person_address: @organisation_detail.address,
+            vat_person_address: vat_address_organisation.address,
           })
         end
 
@@ -33,9 +33,14 @@ module Energy
       form.data[:vat_person_correct_details] == true
     end
 
+    # A school in a Single Academy Trust uses the SAT/trust address for VAT purposes
+    def vat_address_organisation
+      @vat_address_organisation ||= @onboarding_case_organisation.education_provider
+    end
+
     def suggested_details
       @name = "#{current_user.first_name} #{current_user.last_name}"
-      @address = Support::OrganisationPresenter.new(@organisation_detail).formatted_address
+      @address = Support::OrganisationPresenter.new(vat_address_organisation).formatted_address
       @tel = @organisation_detail.telephone_number
     end
 
