@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
   create_sequence "evaluation_refs"
   create_sequence "framework_refs"
 
@@ -268,6 +268,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_07_120000) do
     t.boolean "loa_agreed", default: false
     t.uuid "onboardable_id"
     t.string "onboardable_type"
+    t.integer "selected_trust_type"
     t.string "site_contact_email"
     t.string "site_contact_first_name"
     t.string "site_contact_last_name"

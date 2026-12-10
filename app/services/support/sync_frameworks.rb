@@ -169,7 +169,7 @@ module Support
       cms_frameworks.each do |cms_framework|
         if expired?(cms_framework.provider_end_date) && cms_framework.status != "archived"
           ::Frameworks::Framework.find_by!(id: cms_framework.id).update!(status: statuses["expired"])
-        elsif !expired?(cms_framework.provider_end_date) && cms_framework.status == "expired" && cms_framework.source != "faf_import"
+        elsif !expired?(cms_framework.provider_end_date) && cms_framework.status == "expired"
           ::Frameworks::Framework.find_by!(id: cms_framework.id).update!(status: statuses["dfe_approved"])
         end
       end

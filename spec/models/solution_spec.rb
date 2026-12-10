@@ -70,6 +70,7 @@ RSpec.describe Solution, type: :model do
       expect(solutions).to be_present
       expect(solutions).to be_a(Array)
       expect(solutions).to all(be_a(described_class))
+      expect(ContentfulClient).to have_received(:entries).with(hash_including(limit: 1000))
     end
 
     it "fetches solutions in alphabetical order" do

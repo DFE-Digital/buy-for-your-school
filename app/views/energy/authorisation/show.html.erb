@@ -2,16 +2,10 @@
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-        <p class="govuk-caption-l"><%= @support_organisation.name%></p>
+        <p class="govuk-caption-l"><%= @display_name %></p>
         <h1 class="govuk-heading-l"><%= I18n.t("energy.authorisation.heading") %></h1>
         <ul class="govuk-list govuk-list--bullet">
-            <% if params[:type] == 'mat'%>
-                <% @school_list.each do |school|%>
-                    <li><%= school.name%></li>
-                <% end %>
-            <% else %>
-                <li><%= @support_organisation.name%>
-            <% end %>
+            <li><%= @display_name %></li>
         </ul>
 
         <div class="govuk-warning-text">
@@ -24,7 +18,7 @@
 
         <div class="govuk-button-group flex-align-center">
             <%= link_to I18n.t("generic.button.continue"),
-                school_type_energy_authorisation_path(id: params[:id], type: params[:type]),
+                school_type_energy_authorisation_path(id: params[:id], type: params[:type], trust_uid: params[:trust_uid]),
                 method: :patch,
                 class: "govuk-button" %>
         </div>

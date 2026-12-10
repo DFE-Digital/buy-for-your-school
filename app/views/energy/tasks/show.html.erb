@@ -2,10 +2,10 @@
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <span class="govuk-caption-l"><%= @organisation_detail.name%>: <%= I18n.t("energy.tasks.page_title") %></span>
+    <span class="govuk-caption-l"><%= @onboarding_case_organisation.display_name%>: <%= I18n.t("energy.tasks.page_title") %></span>
     <h1 class="govuk-heading-xl"><%= I18n.t("energy.tasks.heading") %></h1>
 
-    <h2 class="govuk-heading-m"><%= @organisation_detail.name%></h2>
+    <h2 class="govuk-heading-m"><%= @onboarding_case_organisation.display_name%></h2>
 
     <ul class="govuk-task-list">
       <% @task_list.each_with_index do |task, index| %>
