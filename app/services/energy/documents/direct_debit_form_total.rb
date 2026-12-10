@@ -22,6 +22,7 @@ module Energy
       def form_field_values
         {
           Company: input_values[:company_name],
+          Address: [input_values[:address_line1], input_values[:address_line2], input_values[:town_county]].compact_blank.join(", "),
           "Address-1": input_values[:address_line1],
           "Address-2": input_values[:address_line2],
           "Address-3": input_values[:town_county],
