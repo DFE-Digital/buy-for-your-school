@@ -10,8 +10,8 @@ RSpec.describe Energy::Documents::SiteAdditionFormEdf, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, onboarding_case:, onboardable: support_organisation, **input_values) }
   let(:energy_electricity_meter) { create(:energy_electricity_meter, :with_valid_data, onboarding_case_organisation:, **electricity_meter_values) }
 
-  let(:workbook) { RubyXL::Parser.parse(service.output_file_xl) }
-  let(:worksheet) { workbook.worksheets[1] }
+  let(:workbook) { instance_double(RubyXL::Workbook, write: nil, worksheets: [nil, worksheet]) }
+  let(:worksheet) { SpecSupport::FakeXlsxWorksheet.new }
   let(:starting_row) { Energy::Documents::SiteAdditionFormEdf::STARTING_ROW_NUMBER } # The value is 13 from the EDF template
 
   let(:electricity_end_date) { Date.new(2025, 7, 15) }
@@ -33,6 +33,10 @@ RSpec.describe Energy::Documents::SiteAdditionFormEdf, type: :model do
   end
 
   describe "#call" do
+    def stub_xlsx_template_parser
+      allow(RubyXL::Parser).to receive(:parse).and_return(workbook)
+    end
+
     let(:input_values) do
       {
         electric_current_contract_end_date: electricity_end_date,
@@ -49,17 +53,13 @@ RSpec.describe Energy::Documents::SiteAdditionFormEdf, type: :model do
       }
     end
 
-    after { FileUtils.rm_f(service.output_file_xl) }
-
     it "creates site addition details for a single meter" do
       energy_electricity_meter
+      stub_xlsx_template_parser
+      expect(workbook).to receive(:write).with(service.output_file_xl)
       service.call
 
       row = worksheet[starting_row]
-
-      aggregate_failures "file output" do
-        expect(File.exist?(service.output_file_xl)).to be true
-      end
 
       aggregate_failures "site details and address" do
         site_address_line2 = "#{support_organisation.address['street']}, #{support_organisation.address['locality']}"
@@ -116,6 +116,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormEdf, type: :model do
 
       it "matches payment details" do
         energy_electricity_meter
+        stub_xlsx_template_parser
         service.call
 
         row = worksheet[starting_row]
@@ -137,6 +138,7 @@ RSpec.describe Energy::Documents::SiteAdditionFormEdf, type: :model do
       it "creates site addition details for each meter" do
         electricity_meter1
         electricity_meter2
+        stub_xlsx_template_parser
         service.call
 
         first_row = worksheet[starting_row]
