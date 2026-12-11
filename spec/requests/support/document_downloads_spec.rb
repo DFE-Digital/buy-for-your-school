@@ -7,11 +7,11 @@ describe "Document downloads" do
     before { agent_is_signed_in }
 
     [
-      [:email_attachment, :email_id, :support_email, :email],
-      [:support_case_attachment, :case_id, :support_case, :case],
-      [:support_email_template_attachment, :template_id, :support_email_template, :template],
+      %i[email_attachment email_id support_email email],
+      %i[support_case_attachment case_id support_case case],
+      %i[support_email_template_attachment template_id support_email_template template],
     ].each do |attachment_factory, parent_param, parent_factory, association|
-      context "for #{attachment_factory}" do
+      context "with #{attachment_factory}" do
         let(:attachment) { create(attachment_factory) }
         let(:parent) { attachment.public_send(association) }
         let(:download_type) { attachment.class.name }
@@ -24,17 +24,17 @@ describe "Document downloads" do
         end
 
         it "rejects an attachment belonging to another parent" do
-          other_parent = create(parent_factory)
+          other_parent = create!(parent_factory)
 
-          expect do
+          expect {
             get support_document_download_path(attachment, type: download_type, parent_param => other_parent.id)
-          end.to raise_error(ActiveRecord::RecordNotFound)
+          }.to raise_error(ActiveRecord::RecordNotFound)
         end
 
         it "requires a parent ID" do
-          expect do
+          expect {
             get support_document_download_path(attachment, type: download_type)
-          end.to raise_error(ActiveRecord::RecordNotFound)
+          }.to raise_error(ActiveRecord::RecordNotFound)
         end
       end
     end
@@ -61,11 +61,11 @@ describe "Document downloads" do
     end
 
     [
-      [:save!, :upload_documents],
-      [:save_evaluation_document!, :evaluators_upload_documents],
-      [:save_contract_handover_pack!, :upload_contract_handovers],
+      %i[save! upload_documents],
+      %i[save_evaluation_document! evaluators_upload_documents],
+      %i[save_contract_handover_pack! upload_contract_handovers],
     ].each do |save_method, association|
-      context "for #{association}" do
+      context "with #{association}" do
         let(:document) do
           uploader = support_case.document_uploader(files: [file])
           if save_method == :save_evaluation_document!
@@ -84,9 +84,9 @@ describe "Document downloads" do
         end
 
         it "rejects a document from another case" do
-          expect do
+          expect {
             put support_document_download_path(other_case, document_type: document.class, document_id: document.id)
-          end.to raise_error(ActiveRecord::RecordNotFound)
+          }.to raise_error(ActiveRecord::RecordNotFound)
         end
       end
     end

@@ -18,9 +18,9 @@ RSpec.describe "Evaluation document case scoping", type: :request do
     other_case.document_uploader(files: [file]).save!
     foreign_document = other_case.upload_documents.last
 
-    expect do
+    expect {
       put evaluation_download_document_path(current_case, document_type: foreign_document.class, document_id: foreign_document.id)
-    end.to raise_error(ActiveRecord::RecordNotFound)
+    }.to raise_error(ActiveRecord::RecordNotFound)
   end
 
   it "downloads an evaluation upload from the current case" do
@@ -46,11 +46,11 @@ RSpec.describe "Evaluation document case scoping", type: :request do
     other_case.document_uploader(files: [file]).save_evaluation_document!(user, false)
     foreign_document = other_case.evaluators_upload_documents.last
 
-    expect do
+    expect {
       delete evaluation_upload_completed_document_path(case_id: current_case.id,
-                                                        confirm: true,
-                                                        document_id: foreign_document.id)
-    end.to raise_error(ActiveRecord::RecordNotFound)
+                                                       confirm: true,
+                                                       document_id: foreign_document.id)
+    }.to raise_error(ActiveRecord::RecordNotFound)
 
     expect(foreign_document.reload).to be_persisted
     expect(Support::Document.exists?(foreign_document.attachable_id)).to be true
