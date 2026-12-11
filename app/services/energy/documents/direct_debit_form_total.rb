@@ -23,9 +23,6 @@ module Energy
         {
           Company: input_values[:company_name],
           Address: [input_values[:address_line1], input_values[:address_line2], input_values[:town_county]].compact_blank.join(", "),
-          "Address-1": input_values[:address_line1],
-          "Address-2": input_values[:address_line2],
-          "Address-3": input_values[:town_county],
           "Post Code 1": input_values[:postcode],
           MPR: is_multi_mprn? ? nil : input_values[:mprn],
         }.merge(is_multi_mprn? ? build_mprns : {})

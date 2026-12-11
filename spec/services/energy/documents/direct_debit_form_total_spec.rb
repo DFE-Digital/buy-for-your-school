@@ -14,10 +14,7 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
   let(:fields) { service.pdftk.get_fields(service.output_pdf_file) }
   let(:values) { fields.map(&:value).compact }
   let(:school_address) do
-    fields
-      .select { |field| %w[Address Address-1 Address-2 Address-3].include?(field.name) }
-      .map(&:value)
-      .join(" ")
+    fields.find { |field| field.name == "Address" }.value
   end
   let(:county) { "Northumberland" }
 
