@@ -199,11 +199,11 @@ describe "Outlook emails integration" do
         agent_is_signed_in
 
         support_email_attachment = Email.first.attachments.first
-        get support_document_download_path(support_email_attachment, type: "EmailAttachment")
+        get support_document_download_path(support_email_attachment, type: "EmailAttachment", email_id: support_email_attachment.email_id)
         expect(response.body).to eq(support_email_attachment.file.download)
 
         email_attachment = Email.first.attachments.first
-        get support_document_download_path(email_attachment, type: "EmailAttachment")
+        get support_document_download_path(email_attachment, type: "EmailAttachment", email_id: email_attachment.email_id)
         expect(response.body).to eq(email_attachment.file.download)
       end
     end

@@ -6,9 +6,7 @@ module MyProcurements
     before_action :set_downloaded_handover_packs
     before_action :set_download_handover_pack, only: %i[update]
     before_action { @back_url = my_procurements_task_path(@current_case) }
-    SUPPORTED_TYPES = [
-      "Support::UploadContractHandover",
-    ].freeze
+
     def show; end
 
     def update
@@ -29,6 +27,7 @@ module MyProcurements
 
       @school_buying_professional = Support::ContractRecipient.where("support_case_id = ? AND LOWER(email) = LOWER(?)", params[:id], current_user.email).first
     end
+
     def set_current_case
       @current_case = Support::Case.find(params[:id])
     end
@@ -70,9 +69,8 @@ module MyProcurements
     def set_download_handover_pack
       return if params[:confirm]
 
-      @requested_file_type = CGI.unescape(params[:document_type])
-      if SUPPORTED_TYPES.include?(@requested_file_type)
-        @download_document = @requested_file_type.safe_constantize.find(params[:document_id])
+      if params[:document_type] == "Support::UploadContractHandover"
+        @download_document = @current_case.upload_contract_handovers.find(params[:document_id])
       else
         head :unsupported_media_type
       end

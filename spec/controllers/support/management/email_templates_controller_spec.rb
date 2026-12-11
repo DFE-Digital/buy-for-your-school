@@ -11,12 +11,12 @@ describe Support::Management::EmailTemplatesController, type: :controller do
       expect(JSON.parse(response.body)).to contain_exactly({
         "file_id" => attachment_1.id,
         "name" => attachment_1.file_name,
-        "url" => support_document_download_path(attachment_1, type: attachment_1.class),
+        "url" => support_document_download_path(attachment_1, type: attachment_1.class, template_id: email_template.id),
         "type" => "Support::EmailTemplateAttachment",
       }, {
         "file_id" => attachment_2.id,
         "name" => attachment_2.file_name,
-        "url" => support_document_download_path(attachment_2, type: attachment_2.class),
+        "url" => support_document_download_path(attachment_2, type: attachment_2.class, template_id: email_template.id),
         "type" => "Support::EmailTemplateAttachment",
       })
     end

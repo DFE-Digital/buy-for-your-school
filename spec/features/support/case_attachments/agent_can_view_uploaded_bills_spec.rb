@@ -10,7 +10,7 @@ describe "Agent can view uploaded bills" do
       visit support_case_path(support_case)
 
       within "#case-files tr", text: "energy_bill_1.pdf" do
-        expect(page).to have_link("energy_bill_1.pdf", href: support_document_download_path(case_attachment, type: case_attachment.class))
+        expect(page).to have_link("energy_bill_1.pdf", href: support_document_download_path(case_attachment, type: case_attachment.class, case_id: support_case.id))
       end
     end
   end
