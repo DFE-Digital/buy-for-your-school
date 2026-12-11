@@ -1,5 +1,6 @@
 module Support
   class DocumentDownloadsController < Cases::ApplicationController
+    before_action :set_current_case, only: :update
     before_action :set_document, only: :show
     before_action :set_download_document, only: :update
 
@@ -24,6 +25,10 @@ module Support
 
   private
 
+    def set_current_case
+      @current_case = Support::Case.find(params[:id])
+    end
+
     def set_document
       requested_file_type = params[:type]
 
@@ -35,9 +40,13 @@ module Support
     end
 
     def set_download_document
-      @requested_file_type = CGI.unescape(params[:document_type])
-      if SUPPORTED_TYPES.include?(@requested_file_type)
-        @download_document = @requested_file_type.safe_constantize.find(params[:document_id])
+      case params[:document_type]
+      when "Support::CaseUploadDocument"
+        @download_document = @current_case.upload_documents.find(params[:document_id])
+      when "Support::EvaluatorsUploadDocument"
+        @download_document = @current_case.evaluators_upload_documents.find(params[:document_id])
+      when "Support::UploadContractHandover"
+        @download_document = @current_case.upload_contract_handovers.find(params[:document_id])
       else
         head :unsupported_media_type
       end
