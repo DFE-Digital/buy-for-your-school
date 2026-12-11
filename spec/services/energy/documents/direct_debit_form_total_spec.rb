@@ -13,6 +13,9 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
 
   let(:fields) { service.pdftk.get_fields(service.output_pdf_file) }
   let(:values) { fields.map(&:value).compact }
+  let(:school_address) do
+    fields.find { |field| field.name == "Address" }.value
+  end
   let(:county) { "Northumberland" }
 
   describe "#call" do
@@ -31,8 +34,7 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
         expect(values).to include(support_organisation.name)
 
         # Direct debit payments to match our invoices: Address Address of the Site/Trust selected from above School/Trust Address - always populate with which one is selected
-        expect(fields.find { |f| f.name == "Address-1" }.value).to match(/Foot St/)
-        expect(fields.find { |f| f.name == "Address-2" }.value).to match(/Marsh House/)
+        expect(school_address).to include("Foot St", "Marsh House")
 
         # Direct debit payments to match our invoices: Postcode Postcode of the Site/Trust selected from above School/Trust postcode - always populate with which one is selected
         expect(fields.find { |f| f.name == "Post Code 1" }.value).to eq("NE32 2TY")
@@ -51,8 +53,7 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
       before { service.call }
 
       it "fills in address as expected" do
-        expect(fields.find { |f| f.name == "Address-1" }.value).to match(/Foot St/)
-        expect(fields.find { |f| f.name == "Address-2" }.value).to match(/Marsh House/)
+        expect(school_address).to include("Foot St", "Marsh House")
         expect(fields.find { |f| f.name == "Post Code 1" }.value).to eq("NE32 2TY")
       end
 
