@@ -15,6 +15,7 @@ describe "Document downloads" do
         let(:attachment) { create(attachment_factory) }
         let(:parent) { attachment.public_send(association) }
         let(:download_type) { attachment.class.name }
+        let(:other_parent) { create(parent_factory) }
 
         it "serves an attachment belonging to the requested parent" do
           get support_document_download_path(attachment, type: download_type, parent_param => parent.id)
@@ -24,8 +25,6 @@ describe "Document downloads" do
         end
 
         it "rejects an attachment belonging to another parent" do
-          other_parent = create!(parent_factory)
-
           expect {
             get support_document_download_path(attachment, type: download_type, parent_param => other_parent.id)
           }.to raise_error(ActiveRecord::RecordNotFound)
