@@ -51,7 +51,7 @@ module Support
             file_id: attachment.id,
             name: attachment.file_name,
             type: attachment.class,
-            url: support_document_download_path(attachment, type: attachment.class),
+            url: support_document_download_path(attachment, type: attachment.class, template_id: attachment.template_id),
           }
         end
         render status: :ok, json: files.to_json

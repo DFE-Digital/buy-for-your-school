@@ -27,6 +27,7 @@ module MyProcurements
 
       @school_buying_professional = Support::ContractRecipient.where("support_case_id = ? AND LOWER(email) = LOWER(?)", params[:id], current_user.email).first
     end
+
     def set_current_case
       @current_case = Support::Case.find(params[:id])
     end

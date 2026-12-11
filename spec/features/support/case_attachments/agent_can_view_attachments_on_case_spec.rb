@@ -13,12 +13,12 @@ describe "Agent can view attachments on a case" do
 
       within "#case-files tr", text: "Classroom.pdf" do
         expect(page).to have_content("Classroom Layout Design")
-        expect(page).to have_link("Classroom.pdf", href: support_document_download_path(attachment_1, type: "Support::CaseAttachment"))
+        expect(page).to have_link("Classroom.pdf", href: support_document_download_path(attachment_1, type: "Support::CaseAttachment", case_id: support_case.id))
       end
 
       within "#case-files tr", text: "Meeting Recording.wav" do
         expect(page).to have_content("Meeting recording from dictaphone")
-        expect(page).to have_link("Meeting Recording.wav", href: support_document_download_path(attachment_2, type: "Support::CaseAttachment"))
+        expect(page).to have_link("Meeting Recording.wav", href: support_document_download_path(attachment_2, type: "Support::CaseAttachment", case_id: support_case.id))
       end
     end
   end
