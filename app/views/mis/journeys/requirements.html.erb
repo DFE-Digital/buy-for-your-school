@@ -1,0 +1,59 @@
+<% content_for :title, "#{@procurement.errors.any? ? 'Error: ' : ''}Your school's requirements - MIS framework procurement" %>
+
+<%= govuk_back_link(href: mis_before_you_start_path) %>
+<h1 class="govuk-heading-xl">Your school's requirements</h1>
+<p class="govuk-body">Complete the details used to create example quotes. You can change them before submitting for quotes.</p>
+<div class="govuk-inset-text">The supplier, feature and support options on this page are illustrative prototype data.</div>
+
+<%= form_with model: @procurement, scope: :mis_procurement, url: mis_requirements_path(@procurement), method: :patch do |form| %>
+  <%= form.govuk_error_summary %>
+
+  <%= form.govuk_radio_buttons_fieldset :support_organisation_id, legend: { text: "Which school is this for?", size: "m" } do %>
+    <% @schools.each_with_index do |school, index| %>
+      <%= form.govuk_radio_button :support_organisation_id, school.id, label: { text: school.name }, link_errors: index.zero? %>
+    <% end %>
+  <% end %>
+
+  <%= form.govuk_number_field :pupil_count, width: 10, label: { text: "Number of pupils", size: "m" } %>
+
+  <%= form.govuk_radio_buttons_fieldset :current_supplier, legend: { text: "Current MIS supplier", size: "m" } do %>
+    <% Mis::Procurement::CURRENT_SUPPLIERS.each_with_index do |supplier, index| %>
+      <%= form.govuk_radio_button :current_supplier, supplier, label: { text: supplier }, link_errors: index.zero? %>
+    <% end %>
+  <% end %>
+
+  <%= form.govuk_radio_buttons_fieldset :contract_years, legend: { text: "How long will the contract be?", size: "m" } do %>
+    <% (1..6).each_with_index do |years, index| %>
+      <%= form.govuk_radio_button :contract_years, years, label: { text: "#{years} #{'year'.pluralize(years)}" }, link_errors: index.zero? %>
+    <% end %>
+  <% end %>
+
+  <%= form.govuk_radio_buttons_fieldset :extend_contract, legend: { text: "Can the contract be extended?", size: "m" } do %>
+    <%= form.govuk_radio_button :extend_contract, true, label: { text: "Yes" }, link_errors: true %>
+    <%= form.govuk_radio_button :extend_contract, false, label: { text: "No" } %>
+  <% end %>
+
+  <%= form.govuk_number_field :first_extension_years, width: 5, label: { text: "First extension length in years (if applicable)", size: "m" } %>
+  <%= form.govuk_number_field :second_extension_years, width: 5, label: { text: "Second extension length in years (optional)", size: "m" } %>
+
+  <h2 class="govuk-heading-m">Standard features included</h2>
+  <ul class="govuk-list govuk-list--bullet">
+    <% Mis::Procurement::STANDARD_FEATURES.each do |feature| %>
+      <li><%= feature %></li>
+    <% end %>
+  </ul>
+
+  <%= form.govuk_check_boxes_fieldset :selected_modules, legend: { text: "Optional modules", size: "m" } do %>
+    <% Mis::Procurement::MODULES.each do |feature| %>
+      <%= form.govuk_check_box :selected_modules, feature, label: { text: feature } %>
+    <% end %>
+  <% end %>
+
+  <%= form.govuk_check_boxes_fieldset :selected_support_options, legend: { text: "Extra support", size: "m" } do %>
+    <% Mis::Procurement::SUPPORT_OPTIONS.each do |option| %>
+      <%= form.govuk_check_box :selected_support_options, option, label: { text: option } %>
+    <% end %>
+  <% end %>
+
+  <%= render SubmitButtonComponent.new(form) %>
+<% end %>

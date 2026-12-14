@@ -1,0 +1,15 @@
+<% content_for :title, "Tender pack preview - MIS framework procurement" %>
+
+<h1 class="govuk-heading-xl">Tender pack preview</h1>
+<div class="govuk-inset-text">
+  This is a prototype summary, not an approved tender pack. Template documents have not been supplied.
+</div>
+<p class="govuk-body">Use these requirements to prepare a buyer-run further competition:</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li>School: <%= @procurement.support_organisation.name %></li>
+  <li>Pupil numbers: <%= @procurement.pupil_count %></li>
+  <li>Current MIS supplier: <%= @procurement.current_supplier %></li>
+  <li>Contract length: <%= @procurement.contract_years %> years</li>
+  <li>Optional modules: <%= @procurement.selected_modules.presence&.join(", ") || "None" %></li>
+</ul>
+<p class="govuk-body">No tender-pack download is available until the approved templates are supplied.</p>

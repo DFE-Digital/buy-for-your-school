@@ -1,0 +1,14 @@
+<% content_for :title, "#{@award.errors.any? ? 'Error: ' : ''}Choose a buying route - MIS framework procurement" %>
+
+<%= govuk_back_link(href: mis_quotes_path(@procurement)) %>
+<h1 class="govuk-heading-xl">Choose a buying route</h1>
+<p class="govuk-body">You should complete a value-for-money assessment before choosing a route. This prototype does not assess value for money.</p>
+
+<%= form_with model: @award, scope: :mis_award, url: mis_buying_route_path(@procurement), method: :patch do |form| %>
+  <%= form.govuk_error_summary %>
+  <%= form.govuk_radio_buttons_fieldset :route, legend: { text: "How do you want to buy?", size: "m" } do %>
+    <%= form.govuk_radio_button :route, "direct_award", label: { text: "Direct award" }, link_errors: true %>
+    <%= form.govuk_radio_button :route, "further_competition", label: { text: "Further competition" } %>
+  <% end %>
+  <%= render SubmitButtonComponent.new(form) %>
+<% end %>

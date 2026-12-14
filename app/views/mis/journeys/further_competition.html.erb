@@ -1,0 +1,13 @@
+<% content_for :title, "#{@award.errors.any? ? 'Error: ' : ''}Further competition - MIS framework procurement" %>
+
+<%= govuk_back_link(href: mis_buying_route_path(@procurement)) %>
+<h1 class="govuk-heading-xl">Who will run the further competition?</h1>
+
+<%= form_with model: @award, scope: :mis_award, url: mis_further_competition_path(@procurement), method: :patch do |form| %>
+  <%= form.govuk_error_summary %>
+  <%= form.govuk_radio_buttons_fieldset :further_competition_runner, legend: { text: "Choose who will run it", size: "m" } do %>
+    <%= form.govuk_radio_button :further_competition_runner, "buyer", label: { text: "I will run it" }, link_errors: true %>
+    <%= form.govuk_radio_button :further_competition_runner, "dfe_support", label: { text: "I want DfE to run it" } %>
+  <% end %>
+  <%= render SubmitButtonComponent.new(form) %>
+<% end %>

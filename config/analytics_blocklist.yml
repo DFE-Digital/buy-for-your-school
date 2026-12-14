@@ -1183,3 +1183,46 @@
   - key
   - created_at
   - updated_at
+  :mis_procurements:
+  - id
+  - user_id
+  - support_organisation_id
+  - current_supplier
+  - pupil_count
+  - prototype_seed_key
+  - contract_years
+  - extend_contract
+  - first_extension_years
+  - second_extension_years
+  - selected_modules
+  - selected_support_options
+  - standard_features_confirmed_at
+  - quoted_at
+  - created_at
+  - updated_at
+  :mis_quotes:
+  - id
+  - procurement_id
+  - supplier
+  - total
+  - breakdown
+  - demo_only
+  - created_at
+  - updated_at
+  :mis_awards:
+  - id
+  - procurement_id
+  - quote_id
+  - route
+  - contract_start_on
+  - supplier_can_meet_dates
+  - implementation_contact_name
+  - implementation_contact_email
+  - current_contract_value
+  - current_contract_years
+  - further_competition_runner
+  - over_threshold_acknowledged_at
+  - contract_generated_at
+  - completed_at
+  - created_at
+  - updated_at

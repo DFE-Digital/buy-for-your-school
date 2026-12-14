@@ -3,6 +3,7 @@
 #
 class User < ApplicationRecord
   belongs_to :support_agent, class_name: "Support::Agent", foreign_key: "dfe_sign_in_uid", primary_key: "dsi_uid", optional: true
+  has_many :mis_procurements, class_name: "Mis::Procurement", dependent: :destroy
 
   # users belonging to supported organisations
   scope :supported, -> { where("orgs @> any(array[?]::jsonb[])", ORG_TYPE_IDS.map { |id| %([{"type": {"id": "#{id}"}}]) }) }

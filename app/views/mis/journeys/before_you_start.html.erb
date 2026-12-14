@@ -1,0 +1,14 @@
+<% content_for :title, "Before you start - MIS framework procurement" %>
+
+<%= govuk_back_link(href: mis_start_path) %>
+<h1 class="govuk-heading-xl">Before you start</h1>
+<p class="govuk-body">You will need your school's pupil numbers and details of its current MIS contract.</p>
+<div class="govuk-inset-text">
+  This prototype uses synthetic supplier prices. They are not approved quotes.
+</div>
+
+<% if current_user.guest? %>
+  <%= button_to "Continue with DfE Sign-in", "/auth/dfe", method: :post, class: "govuk-button" %>
+<% else %>
+  <%= button_to "I am ready to start", mis_create_procurement_path, method: :post, class: "govuk-button" %>
+<% end %>

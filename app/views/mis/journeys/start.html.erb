@@ -1,0 +1,13 @@
+<% content_for :title, "MIS framework procurement prototype" %>
+
+<h1 class="govuk-heading-xl">Buy a management information system</h1>
+<p class="govuk-body">Use this prototype to explore the MIS framework procurement journey.</p>
+<div class="govuk-inset-text">
+  The example supplier prices are synthetic prototype data. They are not approved quotes and must not be used for a real procurement.
+</div>
+
+<% if current_user.guest? %>
+  <%= button_to "Continue with DfE Sign-in", "/auth/dfe", method: :post, class: "govuk-button" %>
+<% else %>
+  <%= button_to "Start your procurement", mis_start_procurement_path, method: :post, class: "govuk-button" %>
+<% end %>

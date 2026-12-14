@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_104903) do
   create_sequence "evaluation_refs"
   create_sequence "framework_refs"
 
@@ -526,6 +526,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.uuid "step_id"
     t.datetime "updated_at", null: false
     t.index ["step_id"], name: "index_long_text_answers_on_step_id"
+  end
+
+  create_table "mis_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "completed_at"
+    t.datetime "contract_generated_at"
+    t.date "contract_start_on"
+    t.datetime "created_at", null: false
+    t.decimal "current_contract_value", precision: 12, scale: 2
+    t.integer "current_contract_years"
+    t.integer "further_competition_runner"
+    t.string "implementation_contact_email"
+    t.string "implementation_contact_name"
+    t.datetime "over_threshold_acknowledged_at"
+    t.uuid "procurement_id", null: false
+    t.uuid "quote_id"
+    t.integer "route"
+    t.integer "supplier_can_meet_dates"
+    t.datetime "updated_at", null: false
+    t.index ["procurement_id"], name: "index_mis_awards_on_procurement_id", unique: true
+    t.index ["quote_id"], name: "index_mis_awards_on_quote_id"
+  end
+
+  create_table "mis_procurements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "contract_years"
+    t.datetime "created_at", null: false
+    t.string "current_supplier"
+    t.boolean "extend_contract", default: false, null: false
+    t.integer "first_extension_years"
+    t.string "prototype_seed_key"
+    t.integer "pupil_count"
+    t.datetime "quoted_at"
+    t.integer "second_extension_years"
+    t.jsonb "selected_modules", default: [], null: false
+    t.jsonb "selected_support_options", default: [], null: false
+    t.datetime "standard_features_confirmed_at"
+    t.uuid "support_organisation_id"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["support_organisation_id"], name: "index_mis_procurements_on_support_organisation_id"
+    t.index ["user_id", "prototype_seed_key"], name: "index_mis_procurements_on_user_and_prototype_seed_key", unique: true, where: "(prototype_seed_key IS NOT NULL)"
+    t.index ["user_id"], name: "index_mis_procurements_on_user_id"
+  end
+
+  create_table "mis_quotes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.jsonb "breakdown", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.boolean "demo_only", default: true, null: false
+    t.uuid "procurement_id", null: false
+    t.string "supplier", null: false
+    t.decimal "total", precision: 12, scale: 2, null: false
+    t.datetime "updated_at", null: false
+    t.index ["procurement_id", "supplier"], name: "index_mis_quotes_on_procurement_id_and_supplier", unique: true
   end
 
   create_table "number_answers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1282,6 +1334,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
   add_foreign_key "framework_requests", "support_cases"
   add_foreign_key "framework_requests", "users"
   add_foreign_key "long_text_answers", "steps", on_delete: :cascade
+  add_foreign_key "mis_awards", "mis_procurements", column: "procurement_id"
+  add_foreign_key "mis_awards", "mis_quotes", column: "quote_id"
+  add_foreign_key "mis_procurements", "support_organisations"
+  add_foreign_key "mis_procurements", "users"
+  add_foreign_key "mis_quotes", "mis_procurements", column: "procurement_id"
   add_foreign_key "radio_answers", "steps", on_delete: :cascade
   add_foreign_key "request_for_help_categories", "request_for_help_categories", column: "parent_id"
   add_foreign_key "request_for_help_categories", "support_categories"

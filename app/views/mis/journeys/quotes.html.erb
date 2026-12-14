@@ -1,0 +1,27 @@
+<% content_for :title, "Your MIS quotes - prototype" %>
+
+<%= govuk_back_link(href: mis_review_path(@procurement)) %>
+<h1 class="govuk-heading-xl">Your MIS quotes</h1>
+<div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-warning-text__assistive">Warning</span>
+    These are synthetic prototype prices, not real or approved quotes.
+  </strong>
+</div>
+
+<% @quotes.each do |quote| %>
+  <section class="govuk-summary-card">
+    <div class="govuk-summary-card__title-wrapper">
+      <h2 class="govuk-summary-card__title"><%= quote.supplier %></h2>
+    </div>
+    <div class="govuk-summary-card__content">
+      <p class="govuk-body"><strong><%= number_to_currency(quote.total, unit: "£") %></strong> estimated total</p>
+      <p class="govuk-body-s">Illustrative only. This amount is generated using synthetic prototype rates.</p>
+    </div>
+  </section>
+<% end %>
+
+<% if Flipper.enabled?(:mis_c2_award) %>
+  <%= link_to "Choose a buying route", mis_buying_route_path(@procurement), class: "govuk-button" %>
+<% end %>

@@ -1,0 +1,15 @@
+<% content_for :title, "Call-off preview - MIS framework procurement" %>
+
+<h1 class="govuk-heading-xl">Call-off preview</h1>
+<div class="govuk-inset-text">
+  This is a prototype summary, not an approved call-off. Contract templates have not been supplied.
+</div>
+<ul class="govuk-list govuk-list--bullet">
+  <li>School: <%= @procurement.support_organisation.name %></li>
+  <li>Supplier: <%= @award.quote.supplier %></li>
+  <li>Example quote: <%= number_to_currency(@award.quote.total, unit: "£") %> (synthetic prototype price)</li>
+  <li>Contract start date: <%= l(@award.contract_start_on, format: :long) %></li>
+  <li>Implementation contact: <%= @award.implementation_contact_name %> (<%= @award.implementation_contact_email %>)</li>
+</ul>
+<p class="govuk-body">No call-off download is available until the approved templates are supplied.</p>
+<%= link_to "How to sign your contract", mis_sign_contract_path(@procurement), class: "govuk-button" %>

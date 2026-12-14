@@ -83,7 +83,9 @@ private
   #
   # @return [String]
   def entry_path(user)
-    if session[:energy_onboarding] == true
+    if session[:mis_procurement] == true
+      mis_before_you_start_path
+    elsif session[:energy_onboarding] == true
       energy_case_tasks_path = session[:energy_case_tasks_path]
       energy_case_tasks_path.presence || energy_school_selection_path
     elsif user.internal?
@@ -98,6 +100,11 @@ private
 
   # @return [String]
   def exit_path
+    if session[:mis_procurement]
+      session.delete(:mis_procurement)
+      return mis_start_path
+    end
+
     if session[:energy_onboarding]
       session.delete(:energy_case_tasks_path)
       session.delete(:energy_onboarding)

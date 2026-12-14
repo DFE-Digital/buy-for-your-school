@@ -485,6 +485,27 @@ Rails.application.routes.draw do
   get "/energy/onboarding/guidance", to: redirect("/energy/guidance")
   get "/procurement-support", to: "pages#show", as: :framework_requests, defaults: { slug: "procurement-support" }
 
+  scope "/mis", module: "mis", as: "mis" do
+    get "/", to: "journeys#start", as: :start
+    post "/start", to: "journeys#start_procurement", as: :start_procurement
+    get "/before-you-start", to: "journeys#before_you_start", as: :before_you_start
+    post "/before-you-start", to: "journeys#create_procurement", as: :create_procurement
+    get "/requirements/:id", to: "journeys#requirements", as: :requirements
+    patch "/requirements/:id", to: "journeys#update_requirements"
+    get "/review/:id", to: "journeys#review", as: :review
+    post "/review/:id", to: "journeys#calculate_quotes"
+    get "/quotes/:id", to: "journeys#quotes", as: :quotes
+    get "/buying-route/:id", to: "journeys#buying_route", as: :buying_route
+    patch "/buying-route/:id", to: "journeys#update_buying_route"
+    get "/award-details/:id", to: "journeys#award_details", as: :award_details
+    patch "/award-details/:id", to: "journeys#update_award_details"
+    get "/further-competition/:id", to: "journeys#further_competition", as: :further_competition
+    patch "/further-competition/:id", to: "journeys#update_further_competition"
+    get "/tender-pack/:id", to: "journeys#tender_pack", as: :tender_pack
+    get "/contract-documents/:id", to: "journeys#contract_documents", as: :contract_documents
+    get "/sign-contract/:id", to: "journeys#sign_contract", as: :sign_contract
+  end
+
   scope "/energy/register-your-interest", module: "energy/register_your_interests", as: "energy_register_your_interest" do
     get "/", to: "names#index", as: ""
     post "/", to: "names#create"

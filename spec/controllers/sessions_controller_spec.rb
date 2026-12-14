@@ -102,6 +102,14 @@ describe SessionsController do
         expect(response).to redirect_to(energy_task_list_path)
       end
     end
+
+    context "when user logging in from the MIS prototype" do
+      let(:session) { { mis_procurement: true } }
+
+      it "redirects to the MIS before-you-start page" do
+        expect(response).to redirect_to(mis_before_you_start_path)
+      end
+    end
   end
 
   describe "#failure and flash messages" do
