@@ -63,6 +63,9 @@ module BuyForYourSchool
     require "middleware/maintenance_mode"
     config.middleware.insert_before 0, MaintenanceMode
 
+    require "middleware/no_index"
+    config.middleware.insert_before 0, NoIndex
+
     config.active_support.cache_format_version = 7.1
 
     config.x.public_frontend_translation_namespaces = %w[
