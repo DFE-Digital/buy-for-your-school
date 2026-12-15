@@ -1,26 +1,112 @@
-<% content_for :title, "Check your answers - MIS framework procurement" %>
+<% content_for :title, "Review your requirements - MIS framework procurement" %>
 
-<%= govuk_back_link(href: mis_requirements_path(@procurement)) %>
-<h1 class="govuk-heading-xl">Check your answers</h1>
+<%= govuk_back_link(href: mis_requirement_step_path(@procurement, @procurement.applicable_steps.last.dasherize)) %>
 
-<%= govuk_summary_list do |list| %>
-  <% [
-    ["School", @procurement.support_organisation&.name],
-    ["Pupil numbers", @procurement.pupil_count],
-    ["Current supplier", @procurement.current_supplier],
-    ["Contract length", "#{@procurement.contract_years} years"],
-    ["Contract extensions", @procurement.extend_contract? ? "#{@procurement.first_extension_years} years" : "No"],
-    ["Optional modules", @procurement.selected_modules.presence&.join(", ") || "None"],
-    ["Extra support", @procurement.selected_support_options.presence&.join(", ") || "None"],
-  ].each do |label, value| %>
-    <%= list.with_row do |row| %>
-      <% row.with_key { label } %>
-      <% row.with_value { value } %>
+<%
+  change = ->(step) { mis_requirement_step_path(@procurement, step.dasherize, check: 1) }
+  years = ->(count) { "#{count} #{'year'.pluralize(count)}" }
+%>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <span class="govuk-caption-l">About your new MIS</span>
+    <h1 class="govuk-heading-xl">Review your requirements</h1>
+    <p class="govuk-body">These are the details that will be used to generate supplier quotes. You can change them later.</p>
+
+    <h2 class="govuk-heading-m">Your contract</h2>
+    <%= govuk_summary_list do |summary| %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "Contract term" } %>
+        <% row.with_value { years.call(@procurement.contract_years) } %>
+        <% row.with_action(text: "Change", href: change.call("contract_length"), visually_hidden_text: "contract term") %>
+      <% end %>
+      <% if @procurement.extend_contract? %>
+        <% summary.with_row do |row| %>
+          <% row.with_key { "Extension 1" } %>
+          <% row.with_value { years.call(@procurement.first_extension_years) } %>
+          <% row.with_action(text: "Change", href: change.call("extension_lengths"), visually_hidden_text: "first extension") %>
+        <% end %>
+        <% summary.with_row do |row| %>
+          <% row.with_key { "Extension 2" } %>
+          <% row.with_value { @procurement.second_extension_years ? years.call(@procurement.second_extension_years) : "Not needed" } %>
+          <% row.with_action(text: "Change", href: change.call("extension_lengths"), visually_hidden_text: "second extension") %>
+        <% end %>
+      <% else %>
+        <% summary.with_row do |row| %>
+          <% row.with_key { "Extension" } %>
+          <% row.with_value { "No extension option" } %>
+          <% row.with_action(text: "Change", href: change.call("contract_extension"), visually_hidden_text: "extension option") %>
+        <% end %>
+      <% end %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "Standard features" } %>
+        <% row.with_value { "included" } %>
+      <% end %>
     <% end %>
-  <% end %>
-<% end %>
 
-<div class="govuk-inset-text">
-  The quotes generated from these answers use synthetic prototype rates only.
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <h2 class="govuk-heading-m">Optional services</h2>
+      </div>
+      <div class="govuk-grid-column-one-third">
+        <p class="govuk-body govuk-!-text-align-right">
+          <%= govuk_link_to(safe_join(["Change", tag.span(" optional services", class: "govuk-visually-hidden")]), change.call("extra_support")) %>
+        </p>
+      </div>
+    </div>
+    <%= govuk_summary_list do |summary| %>
+      <% if @procurement.selected_support_options.blank? %>
+        <% summary.with_row do |row| %>
+          <% row.with_value { "None" } %>
+        <% end %>
+      <% end %>
+      <% @procurement.selected_support_options.each do |option| %>
+        <% summary.with_row do |row| %>
+          <% row.with_value { tag.strong(option) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <h2 class="govuk-heading-m">Schools included in this procurement</h2>
+    <%= govuk_summary_list do |summary| %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "School" } %>
+        <% row.with_value { @procurement.support_organisation&.name } %>
+      <% end %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "Phase" } %>
+        <% row.with_value { @procurement.support_organisation&.phase&.to_s&.humanize || "Not known" } %>
+      <% end %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "Number of pupils" } %>
+        <% row.with_value { @procurement.pupil_count.to_s } %>
+        <% row.with_action(text: "Change", href: change.call("pupil_numbers"), visually_hidden_text: "number of pupils") %>
+      <% end %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "Current MIS supplier" } %>
+        <% row.with_value { @procurement.current_supplier } %>
+        <% row.with_action(text: "Change", href: change.call("current_supplier"), visually_hidden_text: "current MIS supplier") %>
+      <% end %>
+      <% summary.with_row do |row| %>
+        <% row.with_key { "Optional features" } %>
+        <% row.with_value do %>
+          <% if @procurement.selected_modules.present? %>
+            <ul class="govuk-list govuk-list--bullet">
+              <% @procurement.selected_modules.each do |feature| %>
+                <li><%= feature %></li>
+              <% end %>
+            </ul>
+          <% else %>
+            None
+          <% end %>
+        <% end %>
+        <% row.with_action(text: "Change", href: change.call("optional_features"), visually_hidden_text: "optional features") %>
+      <% end %>
+    <% end %>
+
+    <div class="govuk-inset-text">
+      The quotes generated from these answers use synthetic prototype rates only.
+    </div>
+    <%= button_to "Get quotes", mis_review_path(@procurement), method: :post, class: "govuk-button" %>
+  </div>
 </div>
-<%= button_to "Calculate prototype quotes", mis_review_path(@procurement), method: :post, class: "govuk-button" %>

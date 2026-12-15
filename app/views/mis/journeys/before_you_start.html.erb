@@ -1,14 +1,23 @@
 <% content_for :title, "Before you start - MIS framework procurement" %>
 
 <%= govuk_back_link(href: mis_start_path) %>
-<h1 class="govuk-heading-xl">Before you start</h1>
-<p class="govuk-body">You will need your school's pupil numbers and details of its current MIS contract.</p>
-<div class="govuk-inset-text">
-  This prototype uses synthetic supplier prices. They are not approved quotes.
-</div>
 
-<% if current_user.guest? %>
-  <%= button_to "Continue with DfE Sign-in", "/auth/dfe", method: :post, class: "govuk-button" %>
-<% else %>
-  <%= button_to "I am ready to start", mis_create_procurement_path, method: :post, class: "govuk-button" %>
-<% end %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-xl">Before you start</h1>
+    <p class="govuk-body">Before starting your procurement, you should define your school or trust's requirements.</p>
+    <p class="govuk-body">You'll need to decide:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>which optional features you need</li>
+      <li>whether you need them for all schools in your procurement</li>
+      <li>whether you need optional services</li>
+    </ul>
+    <p class="govuk-body">Read <a class="govuk-link" href="#">how to define your requirements</a>.</p>
+
+    <% if current_user.guest? %>
+      <%= button_to "I'm ready to start my procurement", "/auth/dfe", method: :post, class: "govuk-button" %>
+    <% else %>
+      <%= button_to "I'm ready to start my procurement", mis_create_procurement_path, method: :post, class: "govuk-button" %>
+    <% end %>
+  </div>
+</div>

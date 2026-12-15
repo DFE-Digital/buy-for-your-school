@@ -1,0 +1,6 @@
+<%= render layout: "step", locals: { caption: "About your school", heading: "Confirm pupil numbers" } do |form| %>
+  <p class="govuk-body">We'll use this information to calculate supplier pricing.</p>
+  <p class="govuk-body">If this information is not correct, tell us the number of pupils you expect to have when your new MIS contract starts.</p>
+
+  <%= render "pupil_numbers_table", form: form, editable: false %>
+<% end %>

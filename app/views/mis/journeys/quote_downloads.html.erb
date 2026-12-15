@@ -1,0 +1,28 @@
+<% content_for :title, "Get ready to assess supplier quotes" %>
+
+<%= govuk_back_link(href: mis_quotes_path(@procurement)) %>
+<span class="govuk-caption-l">Your quotes</span>
+<h1 class="govuk-heading-xl">Get ready to assess supplier quotes</h1>
+<p class="govuk-body">You should now assess the quotes you've received.</p>
+
+<h2 class="govuk-heading-m">1. Download quote details</h2>
+<p class="govuk-body">Download the information you'll need to complete your assessment. This is commercially sensitive information, so you should only share it with relevant decision makers.</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li><%= govuk_link_to "Download supplier quotes (PDF)", mis_download_quotes_path(@procurement, format: :pdf) %></li>
+  <li><%= govuk_link_to "Download supplier comparison data (spreadsheet)", mis_download_quotes_path(@procurement, format: :csv) %></li>
+</ul>
+
+<h2 class="govuk-heading-m">2. Assess the quotes</h2>
+<p class="govuk-body">Review the supplier quotes you've received.</p>
+<p class="govuk-body">Compare the suppliers using your organisation's procurement processes. You should consider costs, functionality, integrations and any other factors that are important to your organisation.</p>
+<p class="govuk-body">Keep a record of your assessment and the reasons for your decision.</p>
+<p class="govuk-body"><%= govuk_link_to "Read guidance on assessing supplier quotes", "#" %></p>
+
+<h2 class="govuk-heading-m">3. Return to this service</h2>
+<p class="govuk-body">When you've completed your assessment, return to this service.</p>
+<p class="govuk-body">You should either:</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li><strong>have identified the supplier that offers the best value for money.</strong> You can then arrange a contract with that supplier through this service</li>
+  <li><strong>know that you need more information before choosing a supplier.</strong> You can use a further competition to get additional information from suppliers before making a decision.</li>
+</ul>
+<%= link_to "Return to my procurements", "#", class: "govuk-button", role: "button", data: { module: "govuk-button" } %>

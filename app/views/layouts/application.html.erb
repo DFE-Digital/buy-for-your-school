@@ -68,6 +68,14 @@
       </div>
     </section>
 
+    <% if controller_path.start_with?("mis/") %>
+      <div class="govuk-width-container <%= container_width_class %>">
+        <%= govuk_phase_banner(tag: { text: "Beta" }) do %>
+          This is a new service – your <a class="govuk-link" href="#">feedback</a> will help us to improve it.
+        <% end %>
+      </div>
+    <% end %>
+
     <div class="govuk-width-container <%= container_width_class %>">
       <%= render partial: "layouts/breadcrumbs" %>
       <main class="govuk-main-wrapper" id="main-content">

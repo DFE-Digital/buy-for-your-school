@@ -1,0 +1,42 @@
+<% content_for :title, "#{@quote.supplier} - Your MIS quotes" %>
+
+<%= govuk_back_link(href: mis_quotes_path(@procurement)) %>
+<span class="govuk-caption-l">Your quotes</span>
+<h1 class="govuk-heading-xl"><%= @quote.supplier %></h1>
+
+<h2 class="govuk-heading-l">Summary</h2>
+<%= render "quote_cost_summary", quote: @quote %>
+
+<h2 class="govuk-heading-m">Quote summary</h2>
+<%= govuk_summary_list do |summary| %>
+  <% summary.with_row do |row| %>
+    <% row.with_key { "Schools included" } %>
+    <% row.with_value { "1" } %>
+  <% end %>
+  <% summary.with_row do |row| %>
+    <% row.with_key { "Optional services requested" } %>
+    <% row.with_value { @procurement.selected_support_options.to_sentence.presence || "None" } %>
+  <% end %>
+  <% summary.with_row do |row| %>
+    <% row.with_key { "Current MIS supplier" } %>
+    <% row.with_value { @procurement.current_supplier } %>
+  <% end %>
+<% end %>
+
+<h2 class="govuk-heading-l">Schools and requirements</h2>
+<h3 class="govuk-heading-m"><%= @procurement.support_organisation.name %></h3>
+<h4 class="govuk-heading-s">Cost summary</h4>
+<%= render "quote_cost_summary", quote: @quote %>
+
+<h4 class="govuk-heading-s">Requested features</h4>
+<% if @procurement.selected_modules.present? %>
+  <ul class="govuk-list govuk-list--bullet">
+    <% @procurement.selected_modules.each do |feature| %>
+      <li><%= feature %></li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="govuk-body">Standard features only.</p>
+<% end %>
+
+<%= link_to "Continue to download all quotes", mis_quote_downloads_path(@procurement), class: "govuk-button", role: "button", data: { module: "govuk-button" } %>

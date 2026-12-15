@@ -38,7 +38,9 @@ module Mis
           first_extension_years: 1,
           second_extension_years: nil,
           selected_modules: %w[Finance],
-          selected_support_options: %w[Training],
+          selected_support_options: %w[Helpline],
+          completed_steps: Mis::Procurement::STEPS,
+          current_step: "review",
           standard_features_confirmed_at: Time.current,
         )
         procurement.save!
@@ -56,12 +58,12 @@ module Mis
   private
 
     def eligible_user_and_school
-      if ENV["USER_ID"].present?
-        user = User.find(ENV["USER_ID"])
+      if ENV["DSI_USER_ID"].present?
+        user = User.find_by!(dfe_sign_in_uid: ENV["DSI_USER_ID"])
         school = school_for(user)
         return [user, school] if school
 
-        raise ArgumentError, "USER_ID must belong to a user with a supported primary or secondary school."
+        raise ArgumentError, "DSI_USER_ID must belong to a user with a supported primary or secondary school."
       end
 
       User.supported.find_each do |candidate_user|
@@ -69,7 +71,7 @@ module Mis
         return [candidate_user, school] if school
       end
 
-      raise ArgumentError, "No existing supported user and primary or secondary school found. Sign in with an eligible account first, or set USER_ID to an existing user's ID."
+      raise ArgumentError, "No existing supported user and primary or secondary school found. Sign in with an eligible account first, or set DSI_USER_ID to an existing user's DfE Sign-in UID."
     end
 
     def school_for(user)

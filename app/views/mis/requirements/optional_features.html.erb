@@ -1,0 +1,14 @@
+<%= render layout: "step", locals: { caption: "About your new MIS", heading: "What else do you need your MIS to do?" } do |form| %>
+  <p class="govuk-body">Core MIS functionality is included as standard through the framework. Select any optional features your school requires. We'll use your selections to identify supplier packages that meet your needs and generate quotes. You can change your selections later.</p>
+
+  <%= form.govuk_check_boxes_fieldset :selected_modules, legend: { text: "Optional features", hidden: true } do %>
+    <% Mis::Procurement::OPTIONAL_FEATURE_GROUPS.each_with_index do |(group, features), group_index| %>
+      <h2 class="govuk-heading-s"><%= group %></h2>
+      <% features.each_with_index do |feature, index| %>
+        <%= form.govuk_check_box :selected_modules, feature, label: { text: feature }, link_errors: group_index.zero? && index.zero? %>
+      <% end %>
+    <% end %>
+    <%= form.govuk_check_box_divider %>
+    <%= form.govuk_check_box :no_optional_features, "1", "0", multiple: false, exclusive: true, label: { text: "I do not need any optional features" } %>
+  <% end %>
+<% end %>

@@ -1,3 +1,6 @@
+require "csv"
+require "wicked_pdf"
+
 module Mis
   class JourneysController < ApplicationController
     include HasDateParams
@@ -8,11 +11,12 @@ module Mis
       start_procurement
       before_you_start
       create_procurement
-      requirements
-      update_requirements
       review
       calculate_quotes
       quotes
+      quote_details
+      quote_downloads
+      download_quotes
     ]
     before_action :check_capability_two, only: %i[
       buying_route
@@ -26,11 +30,12 @@ module Mis
       sign_contract
     ]
     before_action :load_procurement, only: %i[
-      requirements
-      update_requirements
       review
       calculate_quotes
       quotes
+      quote_details
+      quote_downloads
+      download_quotes
       buying_route
       update_buying_route
       award_details
@@ -41,7 +46,7 @@ module Mis
       contract_documents
       sign_contract
     ]
-    before_action :require_quotes, only: %i[buying_route update_buying_route award_details update_award_details further_competition update_further_competition tender_pack contract_documents sign_contract]
+    before_action :require_quotes, only: %i[quote_details quote_downloads download_quotes buying_route update_buying_route award_details update_award_details further_competition update_further_competition tender_pack contract_documents sign_contract]
 
     def start
       remember_mis_referrer
@@ -60,30 +65,13 @@ module Mis
       redirect_to mis_requirements_path(@procurement)
     end
 
-    def requirements
-      @schools = supported_schools
+    def review
+      redirect_to mis_requirements_path(procurement) unless procurement.requirements_complete?
     end
-
-    def update_requirements
-      @schools = supported_schools
-      attributes = procurement_params
-      school_id = attributes.delete(:support_organisation_id)
-      procurement.assign_attributes(attributes)
-      procurement.support_organisation = @schools.find { |school| school.id == school_id }
-      procurement.standard_features_confirmed_at = Time.current
-
-      if procurement.support_organisation && procurement.save
-        redirect_to mis_review_path(procurement)
-      else
-        procurement.errors.add(:support_organisation, :inclusion) unless procurement.support_organisation
-        render :requirements, status: :unprocessable_entity
-      end
-    end
-
-    def review; end
 
     def calculate_quotes
       return redirect_to mis_quotes_path(procurement) if procurement.award
+      return redirect_to mis_requirements_path(procurement) unless procurement.requirements_complete?
 
       if procurement.valid?
         Mis::CalculateQuotes.new(procurement).call
@@ -97,6 +85,32 @@ module Mis
       return redirect_to mis_review_path(procurement) unless procurement.quoted_at?
 
       @quotes = procurement.quotes.order(:total)
+    end
+
+    def quote_details
+      @quote = procurement.quotes.find(params[:quote_id])
+    end
+
+    def quote_downloads; end
+
+    def download_quotes
+      @quotes = procurement.quotes.order(:total)
+      respond_to do |format|
+        format.csv do
+          data = CSV.generate do |csv|
+            csv << ["Supplier name", "Annual cost", "Implementation fees", "Contract term (years)", "Total contract cost"]
+            @quotes.each do |quote|
+              csv << [quote.supplier, quote.breakdown.fetch("annual_estimate"), quote.breakdown.fetch("implementation_estimate"), quote.breakdown.fetch("contract_years"), quote.total]
+            end
+          end
+          send_data data, filename: "mis-supplier-comparison.csv", type: "text/csv", disposition: "attachment"
+        end
+        format.pdf do
+          html = render_to_string(template: "mis/journeys/quotes_pdf", layout: "pdf", formats: [:html])
+          data = WickedPdf.new.pdf_from_string(html, encoding: "UTF-8", page_size: "A4")
+          send_data data, filename: "mis-supplier-quotes.pdf", type: "application/pdf", disposition: "attachment"
+        end
+      end
     end
 
     def buying_route
@@ -215,23 +229,6 @@ module Mis
       mis_tender_pack_path(procurement)
     end
 
-    def procurement_params
-      params.require(:mis_procurement).permit(
-        :support_organisation_id,
-        :pupil_count,
-        :current_supplier,
-        :contract_years,
-        :extend_contract,
-        :first_extension_years,
-        :second_extension_years,
-        selected_modules: [],
-        selected_support_options: [],
-      ).to_h.symbolize_keys.tap do |attributes|
-        attributes[:selected_modules] = Array(attributes[:selected_modules]).reject(&:blank?)
-        attributes[:selected_support_options] = Array(attributes[:selected_support_options]).reject(&:blank?)
-      end
-    end
-
     def award_params
       permitted = params.require(:mis_award).permit(
         :quote_id,
@@ -256,11 +253,6 @@ module Mis
       permitted[:contract_start_on] = nil
       permitted[:invalid_contract_start_on] = true
       permitted
-    end
-
-    def supported_schools
-      urns = UserPresenter.new(current_user).supported_schools.map(&:urn)
-      Support::Organisation.active.where(urn: urns).order(:name)
     end
 
     def remember_mis_referrer

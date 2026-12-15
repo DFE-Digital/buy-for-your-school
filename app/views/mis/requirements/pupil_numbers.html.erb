@@ -1,0 +1,5 @@
+<%= render layout: "step", locals: { caption: "About your school", heading: "How many pupils does your school have?" } do |form| %>
+  <p class="govuk-body">We'll use the number of pupils to calculate your quotes.</p>
+
+  <%= render "pupil_numbers_table", form: form, editable: true %>
+<% end %>

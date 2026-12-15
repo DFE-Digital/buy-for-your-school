@@ -1,0 +1,12 @@
+<%= render layout: "step", locals: { caption: "About your new MIS", heading: "Do you need any extra support for your MIS?" } do |form| %>
+  <p class="govuk-body">Optional services can help you set up and use your MIS and offer extra support. They may increase the price. You can change your selections later.</p>
+
+  <%= form.govuk_check_boxes_fieldset :selected_support_options, legend: { text: "Extra support", hidden: true } do %>
+    <% Mis::Procurement::SUPPORT_OPTIONS.each do |option, details| %>
+      <%= form.govuk_check_box :selected_support_options, option, label: { text: option, size: "s" }, hint: { class: "govuk-!-padding-left-0 govuk-!-padding-top-3", text: safe_join([
+        tag.ul(safe_join(details.map { |detail| tag.li(detail) }), class: "govuk-list govuk-list--bullet govuk-!-margin-left-2"),
+        tag.p(Mis::Procurement::SUPPORT_DESCRIPTIONS.fetch(option), class: "govuk-body"),
+      ]) } %>
+    <% end %>
+  <% end %>
+<% end %>

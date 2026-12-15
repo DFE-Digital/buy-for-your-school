@@ -1,0 +1,19 @@
+.mis-pupil-numbers-table {
+  table-layout: fixed;
+
+  .govuk-table__header:first-child {
+    width: 40%;
+
+    @include govuk-media-query($from: tablet) {
+      width: 50%;
+    }
+  }
+
+  .govuk-table__body .govuk-table__cell {
+    box-sizing: border-box;
+    height: 96px;
+    padding-top: govuk-spacing(4);
+    padding-bottom: govuk-spacing(4);
+    vertical-align: middle;
+  }
+}

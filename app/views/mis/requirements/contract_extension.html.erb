@@ -1,0 +1,7 @@
+<%= render layout: "step", locals: { caption: "About your new MIS", heading: "Do you want the option to extend the contract?" } do |form| %>
+  <p class="govuk-body">Adding an extension option allows you to continue the contract after its initial term. You do not have to extend the contract. You can decide whether to use an extension nearer the end of the contract.</p>
+  <%= form.govuk_radio_buttons_fieldset :extend_contract, legend: { text: "Do you want the option to extend the contract?", hidden: true } do %>
+    <%= form.govuk_radio_button :extend_contract, true, label: { text: "Yes" }, link_errors: true %>
+    <%= form.govuk_radio_button :extend_contract, false, label: { text: "No" } %>
+  <% end %>
+<% end %>

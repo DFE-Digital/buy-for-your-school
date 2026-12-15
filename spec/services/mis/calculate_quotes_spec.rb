@@ -9,7 +9,7 @@ RSpec.describe Mis::CalculateQuotes do
       pupil_count: 300,
       contract_years: 2,
       selected_modules: %w[Finance],
-      selected_support_options: %w[Training],
+      selected_support_options: %w[Helpline],
     )
   end
 

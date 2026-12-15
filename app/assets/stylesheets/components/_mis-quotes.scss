@@ -1,0 +1,9 @@
+.mis-quotes-table {
+  .govuk-table__header {
+    @include govuk-font(19, $weight: bold, $line-height: 25px);
+  }
+
+  .govuk-table__cell {
+    @include govuk-font(19, $line-height: 25px);
+  }
+}

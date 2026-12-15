@@ -1,0 +1,16 @@
+<h1>Your MIS quotes</h1>
+<p><%= @procurement.support_organisation.name %></p>
+<% @quotes.each do |quote| %>
+  <h2><%= quote.supplier %></h2>
+  <table class="gov_card">
+    <thead>
+      <tr><th scope="col">Cost</th><th scope="col">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Total contract cost</td><td><%= number_to_currency(quote.total, unit: "£") %></td></tr>
+      <tr><td>Annual cost</td><td><%= number_to_currency(quote.breakdown.fetch("annual_estimate"), unit: "£") %></td></tr>
+      <tr><td>Implementation fees</td><td><%= number_to_currency(quote.breakdown.fetch("implementation_estimate"), unit: "£") %></td></tr>
+      <tr><td>Contract term</td><td><%= pluralize(quote.breakdown.fetch("contract_years"), "year") %></td></tr>
+    </tbody>
+  </table>
+<% end %>

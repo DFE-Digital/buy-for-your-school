@@ -1,0 +1,10 @@
+<%= render layout: "step", locals: { caption: "About your school", heading: "Which school are you buying for?" } do |form| %>
+  <%= form.govuk_radio_buttons_fieldset :support_organisation_id, legend: { text: "Which school are you buying for?", hidden: true } do %>
+    <% @schools.each_with_index do |school, index| %>
+      <%= form.govuk_radio_button :support_organisation_id, school.id, label: { text: school.name }, link_errors: index.zero?, checked: @procurement.support_organisation_id == school.id %>
+    <% end %>
+  <% end %>
+  <% content_for :after_submit do %>
+    <p class="govuk-body"><a class="govuk-link" href="#">I don’t see my school here</a></p>
+  <% end %>
+<% end %>

@@ -1,0 +1,12 @@
+<%= render layout: "step", locals: { caption: "About your current MIS", heading: "Who is your current MIS supplier?" } do |form| %>
+  <p class="govuk-body">We'll use this information to calculate costs and help suppliers understand your implementation requirements.</p>
+  <%= form.govuk_autocomplete_field :current_supplier,
+        element_id: "mis-current-supplier-autocomplete",
+        container_id: "mis-current-supplier-container",
+        element_name: "mis_procurement[current_supplier]",
+        label: { text: "Search for your current MIS supplier", size: "s" },
+        default_value: @procurement.current_supplier,
+        template_suggestion: "{{name}}",
+        value_field: :name,
+        query_url: mis_suppliers_path(format: :json, q: "{{QUERY}}") %>
+<% end %>

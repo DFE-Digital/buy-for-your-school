@@ -1,0 +1,14 @@
+<%= render layout: "step", locals: { caption: "About your new MIS", heading: "How long do you want each extension to be?" } do |form| %>
+  <%= form.govuk_radio_buttons_fieldset :first_extension_years, legend: { text: "First extension", size: "m" } do %>
+    <% (1..3).each_with_index do |years, index| %>
+      <%= form.govuk_radio_button :first_extension_years, years, label: { text: "#{years} #{'year'.pluralize(years)}" }, link_errors: index.zero? %>
+    <% end %>
+  <% end %>
+
+  <%= form.govuk_radio_buttons_fieldset :second_extension_years, legend: { text: "Second extension", size: "m" } do %>
+    <% (1..3).each_with_index do |years, index| %>
+      <%= form.govuk_radio_button :second_extension_years, years, label: { text: "#{years} #{'year'.pluralize(years)}" }, link_errors: index.zero? %>
+    <% end %>
+    <%= form.govuk_radio_button :second_extension_years, "none", label: { text: "I do not need a second extension" }, checked: @procurement.completed_steps.include?("extension_lengths") && @procurement.second_extension_years.nil? %>
+  <% end %>
+<% end %>

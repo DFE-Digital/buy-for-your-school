@@ -1,13 +1,54 @@
-<% content_for :title, "MIS framework procurement prototype" %>
+<% content_for :title, "Management information systems" %>
 
-<h1 class="govuk-heading-xl">Buy a management information system</h1>
-<p class="govuk-body">Use this prototype to explore the MIS framework procurement journey.</p>
-<div class="govuk-inset-text">
-  The example supplier prices are synthetic prototype data. They are not approved quotes and must not be used for a real procurement.
+<%= govuk_back_link(href: "/") %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-xl">Management information systems</h1>
+    <p class="govuk-body">Compare approved management information system (MIS) suppliers and quotes. Then procure a new MIS contract through a compliant route.</p>
+
+    <h2 class="govuk-heading-m">How to procure a MIS</h2>
+    <p class="govuk-body">Use this service to:</p>
+    <ol class="govuk-list govuk-list--number">
+      <li>identify your school's requirements</li>
+      <li>compare quotes from suppliers that meet those requirements</li>
+      <li>generate a new contract to procure your chosen MIS</li>
+    </ol>
+    <p class="govuk-body">If none of the quotes meet your needs, the service can also help you run an award with competition.</p>
+
+    <h2 class="govuk-heading-m">What you can buy</h2>
+    <p class="govuk-body">This framework covers:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>cloud-based MIS</li>
+      <li>optional features to give you extra functionality</li>
+      <li>optional services, such as training and support</li>
+    </ul>
+
+    <h2 class="govuk-heading-m">Who must use this framework</h2>
+    <p class="govuk-body">From September 2027, single and multi academy trusts must use this framework when procuring a new MIS.</p>
+
+    <h2 class="govuk-heading-m">Who can use this framework</h2>
+    <p class="govuk-body">All state-funded schools and trusts in England can use this framework and get help with procurement.</p>
+    <p class="govuk-body">Public sector colleges, nurseries, pre-schools and local authorities in England can also use the framework but cannot get procurement support.</p>
+
+    <h2 class="govuk-heading-m">Already have a MIS contract?</h2>
+    <p class="govuk-body">If you already have an MIS contract, find out what the framework means for your current arrangements and when you'll need to use it for your next procurement.</p>
+
+    <% if current_user.guest? %>
+      <%= button_to "Start procurement", "/auth/dfe", method: :post, class: "govuk-button" %>
+    <% else %>
+      <%= button_to "Start procurement", mis_start_procurement_path, method: :post, class: "govuk-button" %>
+    <% end %>
+  </div>
+
+  <div class="govuk-grid-column-one-third">
+    <nav aria-labelledby="mis-related-content-heading">
+      <h2 class="govuk-heading-m" id="mis-related-content-heading">Related content</h2>
+      <ul class="govuk-list">
+        <li><a class="govuk-link" href="#">About cloud-based MIS</a></li>
+        <li><a class="govuk-link" href="#">Core features</a></li>
+        <li><a class="govuk-link" href="#">How to use the MIS framework</a></li>
+      </ul>
+    </nav>
+  </div>
 </div>
-
-<% if current_user.guest? %>
-  <%= button_to "Continue with DfE Sign-in", "/auth/dfe", method: :post, class: "govuk-button" %>
-<% else %>
-  <%= button_to "Start your procurement", mis_start_procurement_path, method: :post, class: "govuk-button" %>
-<% end %>

@@ -1,0 +1,30 @@
+<% school_name = @procurement.support_organisation&.name %>
+<table class="govuk-table mis-pupil-numbers-table">
+  <caption class="govuk-table__caption govuk-visually-hidden">Schools and pupil numbers</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">School</th>
+      <th scope="col" class="govuk-table__header">Pupil number</th>
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Action</span></th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><%= school_name %></td>
+      <td class="govuk-table__cell">
+        <% if editable %>
+          <%= form.govuk_number_field :pupil_count, width: 5, label: { text: "Number of pupils at #{school_name}", hidden: true }, form_group: { class: "govuk-!-margin-bottom-0" } %>
+        <% elsif @procurement.pupil_count.present? %>
+          <%= number_with_delimiter(@procurement.pupil_count) %> <%= "pupil".pluralize(@procurement.pupil_count) %>
+        <% end %>
+      </td>
+      <td class="govuk-table__cell govuk-table__cell--numeric">
+        <% unless editable %>
+          <%= link_to mis_requirement_step_path(@procurement, "pupil-numbers", return: "confirm-pupil-numbers"), class: "govuk-link" do %>
+            Change<span class="govuk-visually-hidden"> pupil number for <%= school_name %></span>
+          <% end %>
+        <% end %>
+      </td>
+    </tr>
+  </tbody>
+</table>

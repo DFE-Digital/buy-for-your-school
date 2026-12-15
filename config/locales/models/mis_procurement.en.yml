@@ -1,0 +1,27 @@
+en:
+  activerecord:
+    errors:
+      models:
+        mis/procurement:
+          attributes:
+            support_organisation:
+              blank: Select which school you are buying for
+              inclusion: Select which school you are buying for
+            pupil_count:
+              not_a_number: Enter the number of pupils as a whole number
+              greater_than: Number of pupils must be greater than 0
+            current_supplier:
+              inclusion: Select your current MIS supplier from the list
+            contract_years:
+              inclusion: Select how long you want the contract to be
+            extend_contract:
+              inclusion: Select yes if you want the option to extend the contract
+            first_extension_years:
+              inclusion: Select how long you want the first extension to be
+            second_extension_years:
+              inclusion: Select how long you want the second extension to be, or that you do not need one
+            selected_modules:
+              blank: Select the features you need, or select 'I do not need any optional features'
+              inclusion: Select only the listed features
+            selected_support_options:
+              inclusion: Select only the listed support options

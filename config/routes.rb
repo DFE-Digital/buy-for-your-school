@@ -490,11 +490,16 @@ Rails.application.routes.draw do
     post "/start", to: "journeys#start_procurement", as: :start_procurement
     get "/before-you-start", to: "journeys#before_you_start", as: :before_you_start
     post "/before-you-start", to: "journeys#create_procurement", as: :create_procurement
-    get "/requirements/:id", to: "journeys#requirements", as: :requirements
-    patch "/requirements/:id", to: "journeys#update_requirements"
+    get "/requirements/:id", to: "requirements#resume", as: :requirements
+    get "/requirements/:id/:step", to: "requirements#show", as: :requirement_step
+    patch "/requirements/:id/:step", to: "requirements#update"
+    get "/suppliers", to: "requirements#suppliers", as: :suppliers
     get "/review/:id", to: "journeys#review", as: :review
     post "/review/:id", to: "journeys#calculate_quotes"
     get "/quotes/:id", to: "journeys#quotes", as: :quotes
+    get "/quotes/:id/suppliers/:quote_id", to: "journeys#quote_details", as: :quote_details
+    get "/quotes/:id/downloads", to: "journeys#quote_downloads", as: :quote_downloads
+    get "/quotes/:id/download", to: "journeys#download_quotes", as: :download_quotes
     get "/buying-route/:id", to: "journeys#buying_route", as: :buying_route
     patch "/buying-route/:id", to: "journeys#update_buying_route"
     get "/award-details/:id", to: "journeys#award_details", as: :award_details

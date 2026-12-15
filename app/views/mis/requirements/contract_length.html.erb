@@ -1,0 +1,8 @@
+<%= render layout: "step", locals: { caption: "About your new MIS", heading: "How long do you want the contract to be?" } do |form| %>
+  <p class="govuk-body">The contract length you choose can change the prices you get. You can compare different contract lengths and change your selection before you choose a supplier.</p>
+  <%= form.govuk_radio_buttons_fieldset :contract_years, legend: { text: "How long do you want the contract to be?", hidden: true } do %>
+    <% (1..6).each_with_index do |years, index| %>
+      <%= form.govuk_radio_button :contract_years, years, label: { text: "#{years} #{'year'.pluralize(years)}" }, link_errors: index.zero? %>
+    <% end %>
+  <% end %>
+<% end %>

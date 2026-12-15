@@ -1198,6 +1198,8 @@
   - selected_support_options
   - standard_features_confirmed_at
   - quoted_at
+  - current_step
+  - completed_steps
   - created_at
   - updated_at
   :mis_quotes:

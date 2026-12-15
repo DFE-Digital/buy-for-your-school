@@ -1,0 +1,8 @@
+<%= render layout: "step", locals: { caption: "About your new MIS", heading: "Standard features" } do |form| %>
+  <p class="govuk-body">Every MIS on the framework includes these features as standard. For many schools, these features will provide everything they need.</p>
+  <ul class="govuk-list govuk-list--bullet">
+    <% Mis::Procurement::STANDARD_FEATURES.each do |feature| %>
+      <li><%= feature %></li>
+    <% end %>
+  </ul>
+<% end %>
