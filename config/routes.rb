@@ -500,15 +500,19 @@ Rails.application.routes.draw do
     get "/quotes/:id/suppliers/:quote_id", to: "journeys#quote_details", as: :quote_details
     get "/quotes/:id/downloads", to: "journeys#quote_downloads", as: :quote_downloads
     get "/quotes/:id/download", to: "journeys#download_quotes", as: :download_quotes
-    get "/buying-route/:id", to: "journeys#buying_route", as: :buying_route
-    patch "/buying-route/:id", to: "journeys#update_buying_route"
-    get "/award-details/:id", to: "journeys#award_details", as: :award_details
-    patch "/award-details/:id", to: "journeys#update_award_details"
-    get "/further-competition/:id", to: "journeys#further_competition", as: :further_competition
-    patch "/further-competition/:id", to: "journeys#update_further_competition"
-    get "/tender-pack/:id", to: "journeys#tender_pack", as: :tender_pack
-    get "/contract-documents/:id", to: "journeys#contract_documents", as: :contract_documents
-    get "/sign-contract/:id", to: "journeys#sign_contract", as: :sign_contract
+    get "/buying-route/:id", to: "awards#show", as: :buying_route, defaults: { step: "buying_route" }
+    patch "/buying-route/:id", to: "awards#update", defaults: { step: "buying_route" }
+    get "/award-details/:id", to: "awards#resume", as: :award_details
+    get "/award/:id/:step", to: "awards#show", as: :award_step
+    patch "/award/:id/:step", to: "awards#update"
+    get "/further-competition/:id", to: "awards#show", as: :further_competition, defaults: { step: "further_competition" }
+    patch "/further-competition/:id", to: "awards#update", defaults: { step: "further_competition" }
+    get "/support-confirmation/:id", to: "awards#support_confirmation", as: :support_confirmation
+    get "/tender-pack/:id", to: "awards#tender_pack", as: :tender_pack
+    get "/tender-pack/:id/download", to: "awards#download_tender_pack", as: :download_tender_pack
+    get "/contract-documents/:id", to: "awards#contract_documents", as: :contract_documents
+    get "/contract-documents/:id/download", to: "awards#download_contract", as: :download_contract
+    get "/sign-contract/:id", to: "awards#sign_contract", as: :sign_contract
   end
 
   scope "/energy/register-your-interest", module: "energy/register_your_interests", as: "energy_register_your_interest" do

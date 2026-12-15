@@ -1,0 +1,31 @@
+<%= render layout: "step", locals: { heading: "Which supplier would you like to award a contract to?" } do |form| %>
+  <p class="govuk-body">Select the supplier that offers the best value for money for your organisation.</p>
+  <p class="govuk-body">Before selecting a supplier, you should have completed a value for money assessment.</p>
+  <p class="govuk-body"><%= govuk_link_to "How to make a value for money assessment", "#" %></p>
+
+  <%= form.govuk_radio_buttons_fieldset :quote_id, legend: { text: "Which supplier would you like to award a contract to?", hidden: true } do %>
+    <table class="govuk-table mis-quotes-table">
+      <caption class="govuk-table__caption govuk-visually-hidden">Supplier quotes</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Supplier</th>
+          <th scope="col" class="govuk-table__header">Total contract cost</th>
+          <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Quote details</span></th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <% @quotes.each_with_index do |quote, index| %>
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell">
+              <%= form.govuk_radio_button :quote_id, quote.id, label: { text: quote.supplier }, link_errors: index.zero? %>
+            </td>
+            <td class="govuk-table__cell"><%= number_to_currency(quote.total, unit: "£", precision: 0) %></td>
+            <td class="govuk-table__cell">
+              <%= govuk_link_to safe_join(["View quote details", tag.span(" for #{quote.supplier}", class: "govuk-visually-hidden")]), mis_quote_details_path(@procurement, quote) %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>

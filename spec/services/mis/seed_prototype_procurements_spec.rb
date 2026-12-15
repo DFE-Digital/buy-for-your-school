@@ -14,13 +14,15 @@ RSpec.describe Mis::SeedPrototypeProcurements do
     expect(first_run.map { |procurement| procurement.quotes.count }).to all(eq(3))
 
     direct_award = first_run.find { |procurement| procurement.prototype_seed_key == "direct-award" }.award
-    expect(direct_award).to have_attributes(route: "direct_award", completed_at: be_present)
+    expect(direct_award).to have_attributes(route: "direct_award", completed_at: be_present, current_step: "contract_documents")
+    expect(direct_award).to be_ready_for_documents
     expect(direct_award.quote.procurement_id).to eq(direct_award.procurement_id)
 
     competition = first_run.find { |procurement| procurement.prototype_seed_key == "buyer-further-competition" }.award
     expect(competition).to have_attributes(route: "further_competition", further_competition_runner: "buyer")
+    expect(competition).to be_ready_for_tender_pack
 
     dfe_support = first_run.find { |procurement| procurement.prototype_seed_key == "dfe-support-further-competition" }.award
-    expect(dfe_support).to have_attributes(route: "further_competition", further_competition_runner: "dfe_support", completed_at: nil)
+    expect(dfe_support).to have_attributes(route: "further_competition", further_competition_runner: "dfe_support", completed_at: nil, current_step: "request_support")
   end
 end

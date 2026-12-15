@@ -1,0 +1,32 @@
+<h1>Sample <%= @document_kind == "contract" ? "contract" : "tender pack" %> summary</h1>
+<p><strong>Prototype only. This is not an approved contract or tender pack and must not be used to enter into a contract.</strong></p>
+<h2>Requirements</h2>
+<dl>
+  <dt>School</dt><dd><%= @procurement.support_organisation.name %></dd>
+  <dt>Pupil number</dt><dd><%= @procurement.pupil_count %></dd>
+  <dt>Current MIS supplier</dt><dd><%= @procurement.current_supplier %></dd>
+  <dt>Contract term</dt><dd><%= pluralize(@procurement.contract_years, "year") %></dd>
+  <% if @procurement.extend_contract? %>
+    <dt>First extension</dt><dd><%= pluralize(@procurement.first_extension_years, "year") %></dd>
+    <dt>Second extension</dt><dd><%= @procurement.second_extension_years ? pluralize(@procurement.second_extension_years, "year") : "None" %></dd>
+  <% end %>
+</dl>
+<h3>Standard features</h3>
+<ul class="govuk-list govuk-list--bullet">
+  <% Mis::Procurement::STANDARD_FEATURES.each do |feature| %>
+    <li><%= feature %></li>
+  <% end %>
+</ul>
+<h3>Optional features</h3>
+<p><%= @procurement.selected_modules.to_sentence.presence || "None" %></p>
+<h3>Optional services</h3>
+<p><%= @procurement.selected_support_options.to_sentence.presence || "None" %></p>
+<% if @document_kind == "contract" %>
+  <h2>Direct award</h2>
+  <dl>
+    <dt>Supplier</dt><dd><%= @award.quote.supplier %></dd>
+    <dt>Total contract cost</dt><dd><%= number_to_currency(@award.quote.total, unit: "£") %> (synthetic price)</dd>
+    <dt>Contract start date</dt><dd><%= l(@award.contract_start_on, format: :long) %></dd>
+    <dt>Implementation contact</dt><dd><%= @award.implementation_contact_name %> (<%= @award.implementation_contact_email %>)</dd>
+  </dl>
+<% end %>

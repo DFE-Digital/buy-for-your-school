@@ -20,18 +20,6 @@ RSpec.describe Mis::JourneysController do
     end
   end
 
-  describe "GET #buying_route" do
-    it "hides capability 2 when its feature flag is disabled" do
-      Flipper.disable(:mis_c2_award)
-      user_is_signed_in(user: procurement.user)
-      procurement.update!(quoted_at: Time.current)
-
-      get :buying_route, params: { id: procurement.id }
-
-      expect(response).to have_http_status(:not_found)
-    end
-  end
-
   describe "quote details and downloads" do
     render_views
 

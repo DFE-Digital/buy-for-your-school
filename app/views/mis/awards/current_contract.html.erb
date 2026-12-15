@@ -1,0 +1,13 @@
+<%= render layout: "step", locals: { heading: "What is your current MIS contract value?" } do |form| %>
+  <p class="govuk-body">We use this information for DfE reporting.</p>
+  <%= govuk_summary_list do |summary| %>
+    <% summary.with_row do |row| %>
+      <% row.with_key { "Current MIS supplier" } %>
+      <% row.with_value { @procurement.current_supplier } %>
+      <% row.with_action(text: "Change", href: mis_requirement_step_path(@procurement, "current-supplier", check: 1), visually_hidden_text: "current MIS supplier") %>
+    <% end %>
+  <% end %>
+  <%= form.govuk_number_field :current_contract_value, width: 10, label: { text: "What is the total value of your current MIS contract?" }, prefix_text: "£", step: "0.01" %>
+  <%= form.govuk_number_field :current_contract_years, width: 5, label: { text: "How many years does the contract cover?" }, suffix_text: "Years" %>
+  <p class="govuk-body">You can leave these fields blank if you do not know.</p>
+<% end %>

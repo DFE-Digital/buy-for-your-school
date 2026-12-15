@@ -1,0 +1,9 @@
+<%= render layout: "step", locals: { heading: "When will your new MIS contract start?" } do |form| %>
+  <p class="govuk-body">Before generating a contract, discuss implementation dates with your preferred supplier.</p>
+  <%= form.govuk_date_field :contract_start_on_input, legend: { text: "Contract start date", size: "m" } %>
+  <%= form.govuk_radio_buttons_fieldset :supplier_can_meet_dates, legend: { text: "Can your preferred supplier implement the service on the dates you need?", size: "m" } do %>
+    <%= form.govuk_radio_button :supplier_can_meet_dates, "yes", label: { text: "Yes, they can meet these dates" }, link_errors: true %>
+    <%= form.govuk_radio_button :supplier_can_meet_dates, "no", label: { text: "No, they cannot meet these dates" } %>
+    <%= form.govuk_radio_button :supplier_can_meet_dates, "not_discussed", label: { text: "I have not discussed implementation dates with the supplier yet" } %>
+  <% end %>
+<% end %>

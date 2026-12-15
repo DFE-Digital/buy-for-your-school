@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_164500) do
   create_sequence "evaluation_refs"
   create_sequence "framework_refs"
 
@@ -530,11 +530,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_110000) do
 
   create_table "mis_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "completed_at"
+    t.jsonb "completed_steps", default: [], null: false
     t.datetime "contract_generated_at"
     t.date "contract_start_on"
     t.datetime "created_at", null: false
     t.decimal "current_contract_value", precision: 12, scale: 2
     t.integer "current_contract_years"
+    t.string "current_step", default: "buying_route", null: false
     t.integer "further_competition_runner"
     t.string "implementation_contact_email"
     t.string "implementation_contact_name"

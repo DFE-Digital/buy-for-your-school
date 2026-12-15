@@ -1,0 +1,34 @@
+en:
+  activerecord:
+    errors:
+      models:
+        mis/award:
+          attributes:
+            route:
+              blank: Select how you would like to buy your MIS
+              inclusion: Select how you would like to buy your MIS
+            quote_id:
+              blank: Select the supplier you would like to award a contract to
+              invalid: Select a supplier from your quotes
+            contract_start_on:
+              blank: Enter the contract start date
+            contract_start_on_input:
+              invalid: Enter a valid contract start date
+            supplier_can_meet_dates:
+              blank: Select whether your supplier can meet your implementation dates
+              inclusion: Select whether your supplier can meet your implementation dates
+            implementation_contact_name:
+              blank: Enter the contact name
+            implementation_contact_email:
+              blank: Enter the email address
+              invalid: Enter an email address in the correct format, like name@example.com
+            current_contract_value:
+              not_a_number: Enter the contract value as a number
+              greater_than_or_equal_to: Contract value must be 0 or more
+            current_contract_years:
+              not_a_number: Enter the contract length as a whole number
+              not_an_integer: Enter the contract length as a whole number
+              greater_than: Contract length must be greater than 0
+            further_competition_runner:
+              blank: Select who will run the further competition
+              inclusion: Select who will run the further competition

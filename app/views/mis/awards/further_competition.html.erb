@@ -1,0 +1,8 @@
+<%= render layout: "step", locals: { heading: "How would you like to run your further competition?" } do |form| %>
+  <p class="govuk-body">A further competition allows suppliers to bid against your requirements before you choose a supplier.</p>
+  <%= form.govuk_radio_buttons_fieldset :further_competition_runner, legend: { text: "Who will run the further competition?", size: "m" } do %>
+    <%= form.govuk_radio_button :further_competition_runner, "buyer", label: { text: "Run my own further competition", size: "s" }, hint: { text: "Download a tender pack and run the procurement yourself." }, link_errors: true %>
+    <%= form.govuk_radio_button :further_competition_runner, "dfe_support", label: { text: "Get DfE procurement support", size: "s" }, hint: { text: "Request support from DfE to help run your procurement." } %>
+  <% end %>
+  <p class="govuk-body"><%= govuk_link_to "Find out more about further competition", "#" %></p>
+<% end %>

@@ -95,18 +95,24 @@ module Mis
           implementation_contact_email: "prototype@example.test",
           current_contract_value: 10_000,
           current_contract_years: 3,
+          completed_steps: Mis::Award::DIRECT_AWARD_STEPS,
+          current_step: "contract_documents",
           completed_at: Time.current,
         )
       when "buyer-further-competition"
         procurement.create_award!(
           route: :further_competition,
           further_competition_runner: :buyer,
+          completed_steps: Mis::Award::COMPETITION_STEPS,
+          current_step: "tender_pack",
           completed_at: Time.current,
         )
       when "dfe-support-further-competition"
         procurement.create_award!(
           route: :further_competition,
           further_competition_runner: :dfe_support,
+          completed_steps: Mis::Award::COMPETITION_STEPS,
+          current_step: "request_support",
         )
       end
     end

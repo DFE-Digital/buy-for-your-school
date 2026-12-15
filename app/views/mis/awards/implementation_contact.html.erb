@@ -1,0 +1,5 @@
+<%= render layout: "step", locals: { heading: "Who will lead the implementation of your new MIS?" } do |form| %>
+  <p class="govuk-body">This should be the person your supplier should contact about implementation activities and system setup.</p>
+  <%= form.govuk_text_field :implementation_contact_name, label: { text: "Contact name" }, autocomplete: "name" %>
+  <%= form.govuk_email_field :implementation_contact_email, label: { text: "Email address" }, autocomplete: "email" %>
+<% end %>

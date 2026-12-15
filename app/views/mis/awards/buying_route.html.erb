@@ -1,0 +1,8 @@
+<%= render layout: "step", locals: { heading: "How would you like to buy your MIS?", submit_text: "Select this offer", secondary_link: govuk_link_to("Back to my quotes", mis_quotes_path(@procurement)) } do |form| %>
+  <p class="govuk-body">Before continuing, you should have assessed all suppliers who gave you a quote and completed your value for money assessment.</p>
+  <%= form.govuk_radio_buttons_fieldset :route, legend: { text: "How would you like to buy your MIS?", hidden: true } do %>
+    <%= form.govuk_radio_button :route, "direct_award", label: { text: "Direct award", classes: "govuk-!-font-weight-bold" }, hint: { text: "I have identified the supplier that offers the best value for money and am ready to award a contract." }, link_errors: true %>
+    <%= form.govuk_radio_button :route, "further_competition", label: { text: "Further competition", classes: "govuk-!-font-weight-bold" }, hint: { text: "I need more information to choose a supplier." } %>
+  <% end %>
+  <p class="govuk-body"><%= govuk_link_to "How to choose a buying route", "#" %></p>
+<% end %>

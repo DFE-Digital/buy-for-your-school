@@ -2,11 +2,15 @@
 
 <%= govuk_back_link(href: @back_path) %>
 
-<%= form_with model: @procurement, scope: :mis_procurement, url: mis_requirement_step_path(@procurement, @step.dasherize, check: (1 if @from_check), return: @return_step&.dasherize), method: :patch do |form| %>
-  <%= form.govuk_error_summary %>
-  <span class="govuk-caption-l"><%= caption %></span>
-  <h1 class="govuk-heading-xl"><%= heading %></h1>
-  <%= yield form %>
-  <%= render SubmitButtonComponent.new(form) %>
-  <%= yield :after_submit %>
-<% end %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= form_with model: @procurement, scope: :mis_procurement, url: mis_requirement_step_path(@procurement, @step.dasherize, check: (1 if @from_check), return: @return_step&.dasherize), method: :patch do |form| %>
+      <%= form.govuk_error_summary %>
+      <span class="govuk-caption-l"><%= caption %></span>
+      <h1 class="govuk-heading-xl"><%= heading %></h1>
+      <%= yield form %>
+      <%= render SubmitButtonComponent.new(form) %>
+      <%= yield :after_submit %>
+    <% end %>
+  </div>
+</div>

@@ -1212,6 +1212,8 @@
   - created_at
   - updated_at
   :mis_awards:
+  - current_step
+  - completed_steps
   - id
   - procurement_id
   - quote_id

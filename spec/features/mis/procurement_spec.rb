@@ -82,18 +82,24 @@ describe "MIS framework procurement" do
 
     visit mis_buying_route_path(user.mis_procurements.sole)
     choose "Direct award"
-    click_button "Continue"
+    click_button "Select this offer"
     choose "Prototype MIS supplier B"
+    click_button "Continue"
     fill_in "Day", with: "1"
     fill_in "Month", with: "9"
     fill_in "Year", with: "2027"
-    choose "Yes"
-    fill_in "Implementation contact name", with: "Alex Example"
-    fill_in "Implementation contact email", with: "alex@example.test"
+    choose "Yes, they can meet these dates"
+    click_button "Continue"
+    fill_in "Contact name", with: "Alex Example"
+    fill_in "Email address", with: "alex@example.test"
+    click_button "Continue"
+    expect(page).to have_content("What is your current MIS contract value?")
     click_button "Continue"
 
-    expect(page).to have_content("Call-off preview")
+    expect(page).to have_content("Review your contract documents")
     expect(page).to have_content("not an approved call-off")
+    expect(page).to have_link("Download contract documents")
+    click_link "Continue"
     expect(page).to have_content("How to sign your contract")
   end
 
@@ -153,32 +159,83 @@ describe "MIS framework procurement" do
     expect(procurement.reload.pupil_count).to eq(450)
   end
 
+  it "saves and resumes award steps with working back navigation", :js do
+    procurement = create(:mis_procurement, user:)
+    Mis::CalculateQuotes.new(procurement).call
+
+    visit mis_buying_route_path(procurement)
+    choose "Direct award"
+    click_button "Select this offer"
+    choose "Prototype MIS supplier A"
+    click_button "Continue"
+    expect(page).to have_content("When will your new MIS contract start?")
+
+    click_link "Back"
+    expect(find_field("Prototype MIS supplier A")).to be_checked
+    click_button "Continue"
+    fill_in "Day", with: "31"
+    fill_in "Month", with: "2"
+    fill_in "Year", with: "2027"
+    choose "Yes, they can meet these dates"
+    click_button "Continue"
+    expect(page).to have_css(".govuk-error-summary", text: "Enter a valid contract start date")
+    expect(find_field("Day").value).to eq("31")
+
+    fill_in "Day", with: "1"
+    fill_in "Month", with: "9"
+    click_button "Continue"
+    expect(page).to have_content("Who will lead the implementation of your new MIS?")
+    visit mis_award_details_path(procurement)
+    expect(page).to have_current_path(mis_award_step_path(procurement, "implementation-contact"))
+    fill_in "Contact name", with: "Alex Example"
+    fill_in "Email address", with: "alex@example.test"
+    click_button "Continue"
+    expect(page).to have_content("What is your current MIS contract value?")
+    click_button "Continue"
+    expect(page).to have_content("Review your contract documents")
+    expect(procurement.reload.award).to be_ready_for_documents
+  end
+
   it "shows a prototype tender-pack summary for a buyer-run further competition" do
     procurement = create(:mis_procurement, user:, quoted_at: Time.current)
     procurement.quotes.create!(supplier: "Prototype MIS supplier A", total: 1_000, breakdown: { prototype_only: true })
-    procurement.create_award!(route: :further_competition)
+    procurement.create_award!(route: :further_competition, completed_steps: %w[buying_route], current_step: "further_competition")
 
     visit mis_further_competition_path(procurement)
-    choose "I will run it"
+    choose "Run my own further competition"
     click_button "Continue"
 
-    expect(page).to have_content("Tender pack preview")
+    expect(page).to have_content("Download your further competition tender pack")
     expect(page).to have_content("not an approved tender pack")
-    expect(page).to have_content("No tender-pack download is available")
+    expect(page).to have_link("Download tender pack")
+    expect(page).to have_css("ul.govuk-list.govuk-list--bullet.govuk-\\!-margin-left-4")
   end
 
-  it "explains why the DfE-run competition branch cannot be completed yet" do
+  it "simulates a successful DfE support request without creating a real case", :js do
     procurement = create(:mis_procurement, user:, quoted_at: Time.current)
     procurement.quotes.create!(supplier: "Prototype MIS supplier A", total: 1_000, breakdown: { prototype_only: true })
-    procurement.create_award!(route: :further_competition)
+    procurement.create_award!(route: :further_competition, completed_steps: %w[buying_route], current_step: "further_competition")
 
     expect {
       visit mis_further_competition_path(procurement)
-      choose "I want DfE to run it"
+      expect(page).to have_css("label.govuk-radios__label.govuk-label--s", count: 2)
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('.govuk-radios__label')).fontWeight")).to eq("700")
+      choose "Get DfE procurement support"
       click_button "Continue"
+      expect(page).to have_content("Request DfE support with your further competition")
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('#main-content ul.govuk-list--bullet')).marginLeft")).to eq("20px")
+      click_button "Request DfE support"
+      expect(page).to have_css("h1", text: "Request received", exact_text: true)
     }.not_to change(Support::Case, :count)
 
-    expect(page).to have_content("DfE support is not available in this prototype")
-    expect(page).to have_content("category and service level have not been agreed")
+    expect(page).to have_css(".govuk-panel--confirmation h2", text: "Further competition", exact_text: true)
+    expect(page).to have_content("We've received your request for DfE support with a further competition.")
+    expect(page).to have_content("No request has been sent to DfE.")
+    expect(page).to have_link("Finish", href: "#")
+    reference = find(".govuk-panel__body strong").text
+
+    visit mis_award_details_path(procurement)
+    expect(page).to have_current_path(mis_support_confirmation_path(procurement))
+    expect(find(".govuk-panel__body strong").text).to eq(reference)
   end
 end

@@ -1,0 +1,13 @@
+<% content_for :title, "Review your contract documents - MIS framework procurement" %>
+<%= govuk_back_link(href: mis_award_step_path(@procurement, "current-contract")) %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <span class="govuk-caption-l">Buying your MIS</span>
+    <h1 class="govuk-heading-xl">Review your contract documents</h1>
+    <p class="govuk-body">We've used the information you provided to prepare your contract documents.</p>
+    <div class="govuk-inset-text">The download is a prototype summary, not an approved call-off contract. Approved contract templates have not been supplied.</div>
+    <p class="govuk-body"><%= govuk_link_to "Download contract documents", mis_download_contract_path(@procurement) %></p>
+    <p class="govuk-body">The download includes your completed call-off contract, specification and contract schedules. You should review them before you continue.</p>
+    <%= link_to "Continue", mis_sign_contract_path(@procurement), class: "govuk-button", role: "button", data: { module: "govuk-button" } %>
+  </div>
+</div>

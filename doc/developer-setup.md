@@ -132,6 +132,32 @@ the DfE Sign In test environment. Create an account and request access to the
 
 Related: [DfE Sign In](dfe-sign-in.md).
 
+### MIS prototype
+
+Sign in at [https://localhost:3000/mis](https://localhost:3000/mis) with a
+supported school organisation. Apply migrations, then seed local scenarios:
+
+```sh
+bin/rails db:migrate
+DSI_USER_ID=<your-dfe-sign-in-uid> bundle exec rake tophat:mis:seed
+```
+
+The task enables both MIS feature flags and prints quote and Capability 2
+start/resume URLs. Re-running it resets the four seeded scenarios, including
+their award progress.
+
+Capability 2 saves each step on Continue and resumes at the first unanswered
+step. Supplier availability must be confirmed before proceeding to contract
+documents. Changing supplier resets that confirmation; changing route clears
+incompatible award answers.
+
+Contract and tender-pack downloads are explicitly labelled sample PDFs, not
+approved documents. DfE-support requests stop with a not-sent message and do not
+create a support case. Reporting thresholds, approved templates, guidance links
+and the final procurement-list destination remain unresolved prototype items.
+The accepted Capability 1 downloads page still has a placeholder return button;
+use the seed task's Capability 2 URL to enter the award flow.
+
 ## Grant yourself roles
 
 [Grant roles to your user](roles-and-portals.md) in order to get access to

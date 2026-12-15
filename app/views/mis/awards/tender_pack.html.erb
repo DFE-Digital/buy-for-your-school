@@ -1,0 +1,22 @@
+<% content_for :title, "Download your further competition tender pack - MIS framework procurement" %>
+<%= govuk_back_link(href: mis_further_competition_path(@procurement)) %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <span class="govuk-caption-l">Buying your MIS</span>
+    <h1 class="govuk-heading-xl">Download your further competition tender pack</h1>
+    <p class="govuk-body">The tender pack contains information from your procurement so far that you can use when preparing your invitation to tender.</p>
+    <div class="govuk-inset-text">The download is a prototype requirements summary, not an approved tender pack. Approved template documents have not been supplied.</div>
+    <p class="govuk-body">It may include:</p>
+    <ul class="govuk-list govuk-list--bullet govuk-!-margin-left-4">
+      <li>your requirements</li>
+      <li>framework guidance</li>
+      <li>template procurement documents</li>
+      <li>information to help you evaluate supplier responses</li>
+    </ul>
+    <ul class="govuk-list">
+      <li><%= govuk_link_to "Download tender pack", mis_download_tender_pack_path(@procurement) %></li>
+      <li><%= govuk_link_to "How to run a further competition", "#" %></li>
+    </ul>
+    <%= link_to "Finish", "#", class: "govuk-button", role: "button", data: { module: "govuk-button" } %>
+  </div>
+</div>

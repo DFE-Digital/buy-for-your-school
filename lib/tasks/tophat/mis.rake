@@ -20,6 +20,8 @@ namespace :tophat do
       procurements.each do |procurement|
         path = Rails.application.routes.url_helpers.mis_quotes_path(procurement)
         puts "  #{procurement.prototype_seed_key}: #{path}"
+        award_path = Rails.application.routes.url_helpers.mis_award_details_path(procurement)
+        puts "    Capability 2 (start or resume): #{award_path}"
       end
     end
   end

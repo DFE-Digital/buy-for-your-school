@@ -1,0 +1,21 @@
+<% content_for :title, "#{@award.errors.any? ? 'Error: ' : ''}#{heading} - MIS framework procurement" %>
+
+<%= govuk_back_link(href: @back_path) %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= form_with model: @award, scope: :mis_award, url: mis_award_step_path(@procurement, @step.dasherize), method: :patch do |form| %>
+      <%= form.govuk_error_summary %>
+      <span class="govuk-caption-l">Buying your MIS</span>
+      <h1 class="govuk-heading-xl"><%= heading %></h1>
+      <%= yield form %>
+      <% if local_assigns[:secondary_link] %>
+        <div class="govuk-button-group">
+          <%= form.govuk_submit local_assigns.fetch(:submit_text, "Continue") %>
+          <%= secondary_link %>
+        </div>
+      <% else %>
+        <%= form.govuk_submit local_assigns.fetch(:submit_text, "Continue") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
