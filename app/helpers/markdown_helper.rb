@@ -152,7 +152,18 @@ private
         if child.element? && child.name == "summary"
           content = add_accordion_section(accordion, child)
         elsif content
-          content.add_child(child)
+          paragraph = content.at_css("> p.govuk-body")
+
+          if paragraph && paragraph.children.empty? && child.text?
+            next if child.text.strip.empty?
+
+            paragraph.add_child(child)
+          elsif paragraph && paragraph.children.empty? && child.element? && child.name == "p"
+            child.children.each { |node| paragraph.add_child(node) }
+            child.remove
+          else
+            content.add_child(child)
+          end
         end
       end
 
@@ -172,7 +183,9 @@ private
     button = heading.add_child(document.create_element("span", class: "govuk-accordion__section-button", id: "#{accordion['id']}-heading-#{index}"))
     summary.children.each { |child| button.add_child(child) }
 
-    section.add_child(document.create_element("div", class: "govuk-accordion__section-content", id: "#{accordion['id']}-content-#{index}"))
+    content = section.add_child(document.create_element("div", class: "govuk-accordion__section-content", id: "#{accordion['id']}-content-#{index}"))
+    content.add_child(document.create_element("p", class: "govuk-body"))
+    content
   end
 
   def process_details_component(doc)
