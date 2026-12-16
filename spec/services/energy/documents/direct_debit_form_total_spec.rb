@@ -13,7 +13,11 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
 
   let(:fields) { service.pdftk.get_fields(service.output_pdf_file) }
   let(:values) { fields.map(&:value).compact }
-  let(:county) { "Northumberland" }
+  let(:county) { "Wessex" }
+
+  def field_value(name)
+    fields.find { |field| field.name == name }.value
+  end
 
   describe "#call" do
     context "with a single meter" do
@@ -31,8 +35,9 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
         expect(values).to include(support_organisation.name)
 
         # Direct debit payments to match our invoices: Address Address of the Site/Trust selected from above School/Trust Address - always populate with which one is selected
-        expect(fields.find { |f| f.name == "Address-1" }.value).to match(/Foot St/)
-        expect(fields.find { |f| f.name == "Address-2" }.value).to match(/Marsh House/)
+        expect(field_value("Address-1")).to eq("Foot St")
+        expect(field_value("Address-2")).to eq("Marsh House")
+        expect(field_value("Address-3")).to eq("Anytown, #{county}")
 
         # Direct debit payments to match our invoices: Postcode Postcode of the Site/Trust selected from above School/Trust postcode - always populate with which one is selected
         expect(fields.find { |f| f.name == "Post Code 1" }.value).to eq("NE32 2TY")
@@ -51,8 +56,9 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
       before { service.call }
 
       it "fills in address as expected" do
-        expect(fields.find { |f| f.name == "Address-1" }.value).to match(/Foot St/)
-        expect(fields.find { |f| f.name == "Address-2" }.value).to match(/Marsh House/)
+        expect(field_value("Address-1")).to eq("Foot St")
+        expect(field_value("Address-2")).to eq("Marsh House")
+        expect(field_value("Address-3")).to eq("Anytown, #{county}")
         expect(fields.find { |f| f.name == "Post Code 1" }.value).to eq("NE32 2TY")
       end
 
@@ -60,14 +66,25 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
         expect(fields.find { |f| f.name == "MPR" }.value).to eq ""
       end
 
-      it "puts meter numbers on second page" do
-        # Multiple MPRN list MPRN count > 1 Include Second page of this PDF with box layout with multiple MPRN With title ‘Multiple MPRN listed below’
-        expect(fields.find { |f| f.name == "m1-1" }.value).to eq gas_meter.mprn.split("").first
-        expect(fields.find { |f| f.name == "m1-6" }.value).to eq gas_meter.mprn.split("").last
-        expect(fields.find { |f| f.name == "m2-1" }.value).to eq gas_meter_2.mprn.split("").first
-        expect(fields.find { |f| f.name == "m2-6" }.value).to eq gas_meter_2.mprn.split("").last
-        expect(fields.find { |f| f.name == "m3-1" }.value).to eq gas_meter_3.mprn.split("").first
-        expect(fields.find { |f| f.name == "m3-6" }.value).to eq gas_meter_3.mprn.split("").last
+      it "injects each sorted MPRN into the multi-meter digit boxes" do
+        expect(service.input_pdf_template_file.basename.to_s).to eq("direct_debit_total_multi_mprn_number.pdf")
+
+        mprns = [gas_meter, gas_meter_2, gas_meter_3].map(&:mprn).sort
+        mprns.each_with_index do |mprn, row|
+          mprn.chars.each_with_index do |digit, col|
+            expect(field_value("m#{row + 1}-#{col + 1}")).to eq(digit)
+          end
+
+          ((mprn.length + 1)..13).each do |col|
+            expect(field_value("m#{row + 1}-#{col}")).to be_blank
+          end
+        end
+
+        ((mprns.length + 1)..Energy::GasMeter::MAX_METER_COUNT).each do |row|
+          (1..13).each do |col|
+            expect(field_value("m#{row}-#{col}")).to be_blank
+          end
+        end
       end
     end
   end
