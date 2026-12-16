@@ -3,7 +3,7 @@
   "private": true,
   "dependencies": {
     "@babel/core": "^8.1.2",
-    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-env": "^8.1.5",
     "@babel/preset-react": "^8.0.1",
     "@babel/preset-typescript": "^8.0.7",
     "@hods/timeline": "^0.5.2",
