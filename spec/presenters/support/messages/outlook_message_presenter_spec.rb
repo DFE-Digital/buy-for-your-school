@@ -11,7 +11,7 @@ describe Support::Messages::OutlookMessagePresenter do
     include Rails.application.routes.url_helpers
 
     def expected_url(attachment)
-      support_document_download_path(attachment.id, type: "EmailAttachment")
+      CGI.escapeHTML(support_document_download_path(attachment.id, type: "EmailAttachment", email_id: attachment.email_id))
     end
 
     context "when there are link tags in the email body" do

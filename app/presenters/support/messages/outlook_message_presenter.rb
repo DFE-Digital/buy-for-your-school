@@ -136,7 +136,7 @@ module Support
 
         inline_attachments.each do |content_id, attachment|
           html.xpath("//img[@src='cid:#{content_id}']").each do |img|
-            img["src"] = view_context.support_document_download_path(attachment, type: attachment.class)
+            img["src"] = view_context.support_document_download_path(attachment, type: attachment.class, email_id: attachment.email_id)
           end
         end
 
