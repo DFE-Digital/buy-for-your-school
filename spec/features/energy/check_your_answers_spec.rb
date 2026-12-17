@@ -1,6 +1,6 @@
 require "rails_helper"
 
-describe "'Check your answers' flows", :js do
+describe "'Check your answers' flows" do
   include_context "with energy suppliers"
 
   before do

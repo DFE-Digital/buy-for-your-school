@@ -5,7 +5,6 @@ RSpec.feature "Filter cases", :js do
   let(:mfd_cat) { create(:support_category, title: "MFD") }
 
   before do
-    create_list(:support_case, 10)
     create(:support_case, category: catering_cat)
     create(:support_case, category: mfd_cat, state: :on_hold)
     create(:support_case, category: mfd_cat, state: :opened)

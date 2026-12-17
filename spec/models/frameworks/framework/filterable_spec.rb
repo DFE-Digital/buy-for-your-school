@@ -4,8 +4,6 @@ describe Frameworks::Framework::Filterable do
   subject(:filterable) { Frameworks::Framework }
 
   describe "filtering" do
-    subject(:filtering) { filterable.filtering(params) }
-
     let(:provider_1) { create(:frameworks_provider) }
     let(:provider_2) { create(:frameworks_provider) }
     let(:category_1) { create(:support_category) }
@@ -21,43 +19,31 @@ describe Frameworks::Framework::Filterable do
       create(:frameworks_framework, name: "Evaluating - Provider 2", status: :evaluating, provider: provider_2, support_category_ids: [category_1.id], e_and_o_lead:)
     end
 
-    describe "filtering by status" do
-      let(:params) { { status: %w[dfe_approved] } }
+    it "filters frameworks by the supplied parameters" do
+      filtering_params = { status: %w[dfe_approved] }
 
-      it "returns all frameworks matching the given statuses only" do
-        expect(filtering.results.pluck(:name)).to contain_exactly("DfE Approved - Provider 1")
+      aggregate_failures "filtering by status" do
+        expect(filterable.filtering(filtering_params).results.pluck(:name)).to contain_exactly("DfE Approved - Provider 1")
       end
-    end
 
-    describe "filtering by provider" do
-      let(:params) { { provider: [provider_1.id] } }
-
-      it "returns all frameworks matching the given providers only" do
-        expect(filtering.results.pluck(:name)).to contain_exactly("DfE Approved - Provider 1", "Cab Approved - Provider 1", "Evaluating - Provider 1")
+      aggregate_failures "filtering by provider" do
+        filtering_params = { provider: [provider_1.id] }
+        expect(filterable.filtering(filtering_params).results.pluck(:name)).to contain_exactly("DfE Approved - Provider 1", "Cab Approved - Provider 1", "Evaluating - Provider 1")
       end
-    end
 
-    describe "filtering by category" do
-      let(:params) { { category: [category_2.id] } }
-
-      it "returns all frameworks matching the given categories only" do
-        expect(filtering.results.pluck(:name)).to contain_exactly("Not Approved - Provider 2", "Evaluating - Provider 1")
+      aggregate_failures "filtering by category" do
+        filtering_params = { category: [category_2.id] }
+        expect(filterable.filtering(filtering_params).results.pluck(:name)).to contain_exactly("Not Approved - Provider 2", "Evaluating - Provider 1")
       end
-    end
 
-    describe "filtering by e and o lead" do
-      let(:params) { { e_and_o_lead: [e_and_o_lead.id] } }
-
-      it "returns all frameworks matching the given agents only" do
-        expect(filtering.results.pluck(:name)).to contain_exactly("Evaluating - Provider 2")
+      aggregate_failures "filtering by E&O lead" do
+        filtering_params = { e_and_o_lead: [e_and_o_lead.id] }
+        expect(filterable.filtering(filtering_params).results.pluck(:name)).to contain_exactly("Evaluating - Provider 2")
       end
-    end
 
-    describe "filtering by proc ops lead" do
-      let(:params) { { proc_ops_lead: [proc_ops_lead.id] } }
-
-      it "returns all frameworks matching the given agents only" do
-        expect(filtering.results.pluck(:name)).to contain_exactly("Evaluating - Provider 1")
+      aggregate_failures "filtering by ProcOps lead" do
+        filtering_params = { proc_ops_lead: [proc_ops_lead.id] }
+        expect(filterable.filtering(filtering_params).results.pluck(:name)).to contain_exactly("Evaluating - Provider 1")
       end
     end
   end

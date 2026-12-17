@@ -14,82 +14,61 @@ describe Support::Case::Filterable do
   end
 
   describe ".filtered_by" do
-    context "with filter params" do
-      let(:filtering_params) do
-        { category: [catering_cat.id] }
+    it "filters cases using the supplied parameters" do
+      aggregate_failures "excludes closed cases by default" do
+        filtering_params = { category: [catering_cat.id] }
+        results = filterable.filtered_by(filtering_params)
+
+        expect(results.count).to be(1)
+        expect(results.first.state).to eql("on_hold")
       end
 
-      it "does not return closes cases by default" do
-        expect(filterable.filtered_by(filtering_params).count).to be(1)
-        expect(filterable.filtered_by(filtering_params).first.state).to eql("on_hold")
+      aggregate_failures "filters by category" do
+        filtering_params = { category: [it_cat.id] }
+        results = filterable.filtered_by(filtering_params)
+
+        expect(results.count).to be(1)
+        expect(results.first.category.title).to eql("IT")
       end
 
-      context "when filtered by category" do
-        let(:filtering_params) do
-          { category: [it_cat.id] }
-        end
+      aggregate_failures "filters by state" do
+        filtering_params = { state: %i[closed on_hold] }
+        results = filterable.filtered_by(filtering_params)
 
-        it "filters by category" do
-          expect(filterable.filtered_by(filtering_params).count).to be(1)
-          expect(filterable.filtered_by(filtering_params).first.category.title).to eql("IT")
-        end
+        expect(results.count).to be(2)
+        expect(results.pluck(:state)).to match_array(%w[closed on_hold])
       end
 
-      context "when filtered by state" do
-        let(:filtering_params) do
-          { state: %i[closed on_hold] }
-        end
+      aggregate_failures "filters by agent" do
+        filtering_params = { agent: [agent.id] }
+        results = filterable.filtered_by(filtering_params)
 
-        it "filters by state" do
-          results = filterable.filtered_by(filtering_params)
-
-          expect(results.count).to be(2)
-          expect(results.pluck(:state)).to match_array(%w[closed on_hold])
-        end
+        expect(results.count).to be(1)
+        expect(results.first.agent.first_name).to eql("Example Support Agent")
       end
 
-      context "when filtered by agent" do
-        let(:filtering_params) do
-          { agent: [agent.id] }
-        end
+      aggregate_failures "filters by tower" do
+        filtering_params = { tower: [ict_tower.id] }
+        results = filterable.filtered_by(filtering_params)
 
-        it "filters by agent" do
-          expect(filterable.filtered_by(filtering_params).count).to be(1)
-          expect(filterable.filtered_by(filtering_params).first.agent.first_name).to eql("Example Support Agent")
-        end
+        expect(results.count).to be(1)
+        expect(results.first.category.tower_title).to eql("ICT")
       end
 
-      context "when filtered by tower" do
-        let(:filtering_params) do
-          { tower: [ict_tower.id] }
-        end
+      aggregate_failures "filters by organisation presence" do
+        filtering_params = { has_org: false }
+        results = filterable.filtered_by(filtering_params)
 
-        it "filters by tower" do
-          expect(filterable.filtered_by(filtering_params).count).to be(1)
-          expect(filterable.filtered_by(filtering_params).first.category.tower_title).to eql("ICT")
-        end
+        expect(results.count).to be(1)
+        expect(results.first.category.tower_title).to eql("ICT")
       end
 
-      context "when filtered by has_org" do
-        let(:filtering_params) do
-          { has_org: false }
-        end
+      aggregate_failures "search includes matching closed cases" do
+        filtering_params = { search_term: "999888" }
+        results = filterable.filtered_by(filtering_params)
 
-        it "filters by has_org" do
-          expect(filterable.filtered_by(filtering_params).count).to be(1)
-          expect(filterable.filtered_by(filtering_params).first.category.tower_title).to eql("ICT")
-        end
-      end
-
-      context "when search_term is provided" do
-        let(:filtering_params) do
-          { search_term: "999888" }
-        end
-
-        it "returns closed cases metching the criteria" do
-          expect(filterable.filtered_by(filtering_params).count).to be(1)
-          expect(filterable.filtered_by(filtering_params).first.state).to eql("closed")
-        end
+        expect(results.count).to be(1)
+        expect(results.first.state).to eql("closed")
       end
     end
   end

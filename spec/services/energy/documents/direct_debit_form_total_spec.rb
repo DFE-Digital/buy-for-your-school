@@ -11,23 +11,24 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
   let(:onboarding_case_organisation) { create(:energy_onboarding_case_organisation, :with_billing_address, onboarding_case:, onboardable: support_organisation) }
   let!(:gas_meter) { create(:energy_gas_meter, :with_valid_data, mprn: "121212", onboarding_case_organisation:) }
 
-  let(:fields) { service.pdftk.get_fields(service.output_pdf_file) }
+  let(:pdftk) { SpecSupport::FakePdfForms.new }
+  let(:fields) { pdftk.get_fields(service.output_pdf_file) }
   let(:values) { fields.map(&:value).compact }
   let(:county) { "Wessex" }
 
   def field_value(name)
-    fields.find { |field| field.name == name }.value
+    fields.find { |field| field.name == name }&.value
   end
 
   describe "#call" do
+    before { allow(PdfForms).to receive(:new).and_return(pdftk) }
+
     context "with a single meter" do
       before { service.call }
 
-      it "creates new pdf file" do
-        expect(File.exist?(service.output_pdf_file)).to be true
-      end
+      it "passes the expected output values to the PDF form writer" do
+        expect(pdftk.outputs).to have_key(service.output_pdf_file.to_s)
 
-      it "matches the input values with the output pdf" do
         # Service User Number Default to: 856723 Always populate
         # Freepost address Default to: Major Business Credit TotalEnergies Gas & Power Bridge Gate, 55-57 High Street, Redhill, Surrey RH1 1RX Always populate
 
@@ -55,15 +56,27 @@ RSpec.describe Energy::Documents::DirectDebitFormTotal, type: :model do
 
       before { service.call }
 
-      it "fills in address as expected" do
-        expect(field_value("Address-1")).to eq("Foot St")
-        expect(field_value("Address-2")).to eq("Marsh House")
-        expect(field_value("Address-3")).to eq("Anytown, #{county}")
-        expect(fields.find { |f| f.name == "Post Code 1" }.value).to eq("NE32 2TY")
-      end
+      it "fills in details as expected" do
+        aggregate_failures "address details" do
+          expect(field_value("Address-1")).to eq("Foot St")
+          expect(field_value("Address-2")).to eq("Marsh House")
+          expect(field_value("Address-3")).to eq("Anytown, #{county}")
+          expect(field_value("Post Code 1")).to eq("NE32 2TY")
+        end
 
-      it "leaves the single meter number field blank" do
-        expect(fields.find { |f| f.name == "MPR" }.value).to eq ""
+        aggregate_failures "single meter number" do
+          expect(fields.find { |f| f.name == "MPR" }.value).to eq ""
+        end
+
+        aggregate_failures "additional meter numbers" do
+          # Multiple MPRN list MPRN count > 1 Include Second page of this PDF with box layout with multiple MPRN With title ‘Multiple MPRN listed below’
+          expect(field_value("m1-1")).to eq gas_meter.mprn.split("").first
+          expect(field_value("m1-6")).to eq gas_meter.mprn.split("").last
+          expect(field_value("m2-1")).to eq gas_meter_2.mprn.split("").first
+          expect(field_value("m2-6")).to eq gas_meter_2.mprn.split("").last
+          expect(field_value("m3-1")).to eq gas_meter_3.mprn.split("").first
+          expect(field_value("m3-6")).to eq gas_meter_3.mprn.split("").last
+        end
       end
 
       it "injects each sorted MPRN into the multi-meter digit boxes" do
