@@ -22,6 +22,7 @@ describe "Agent can quick edit a framework evaluation", :js do
     end
 
     it "persists the changes" do
+      expect(page).to have_content("Evaluation updated")
       framework_evaluation.reload
       expect(framework_evaluation.latest_note.body).to eq("New note")
       expect(framework_evaluation.next_key_date).to eq(Date.parse("2023-08-10"))
