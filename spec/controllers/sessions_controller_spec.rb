@@ -32,6 +32,14 @@ describe SessionsController do
       it "redirects to confirm_sign_in_framework_requests_path" do
         expect(response).to redirect_to(confirm_sign_in_framework_requests_path)
       end
+
+      context "when the user is internal" do
+        let(:user) { create(:user, :caseworker) }
+
+        it "redirects to confirm_sign_in_framework_requests_path" do
+          expect(response).to redirect_to(confirm_sign_in_framework_requests_path)
+        end
+      end
     end
 
     context "when user is invalid" do
