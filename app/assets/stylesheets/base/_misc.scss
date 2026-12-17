@@ -101,12 +101,6 @@ a:focus {
   color: #505a5f;
 }
 
-.dfe-grid-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 30px;
-}
-
 .provider {
   margin: 10px 0 0;
 }
