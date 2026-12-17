@@ -29,4 +29,30 @@ namespace :frameworks do
       end
     end
   end
+
+  desc "Preview merging duplicate framework providers into the oldest record; pass apply to merge them"
+  task :merge_duplicate_providers, [:action] => :environment do |_task, args|
+    action = args[:action]
+    raise ArgumentError, "Action must be 'apply' when provided" if action.present? && action != "apply"
+
+    duplicate_groups = Frameworks::Provider.all.group_by { |provider|
+      provider.short_name.present? ? "short:#{provider.short_name.strip.downcase}" : "name:#{provider.name.to_s.strip.downcase}"
+    }.select { |key, providers| providers.size > 1 && !key.end_with?(":") }
+
+    duplicate_groups.each_value do |providers|
+      keeper, *duplicates = providers.sort_by(&:created_at)
+
+      duplicates.each do |duplicate|
+        frameworks = Frameworks::Framework.where(provider_id: duplicate.id)
+        puts "#{action == 'apply' ? 'Merging' : 'Would merge'} provider #{duplicate.id} (#{duplicate.name.inspect}, #{duplicate.short_name.inspect}) into #{keeper.id}, moving #{frameworks.count} framework(s)"
+        next unless action == "apply"
+
+        Frameworks::Provider.transaction do
+          frameworks.find_each { |framework| framework.update!(provider_id: keeper.id) }
+          duplicate.activity_log_items.update_all(subject_id: keeper.id)
+          duplicate.destroy!
+        end
+      end
+    end
+  end
 end
