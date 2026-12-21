@@ -1,7 +1,7 @@
 <%= render "shared/dfe_base" do %>
   <%= render "shared/dfe_header" %>
   <div>
-    <div class="dfe-width-container">
+    <div class="govuk-width-container">
        <% if @page&.back_link_url.present? %>
          <%= govuk_back_link(href: @page.back_link_url) %>
        <% else %>
@@ -11,7 +11,7 @@
   </div>
 
   <div class="page-with-sidebar">
-    <div class="dfe-width-container">
+    <div class="govuk-width-container">
       <div class="govuk-grid-column-two-thirds govuk-!-padding-left-0 govuk-!-margin-top-7 govuk-!-margin-bottom-7">
         <%= render partial: "layouts/messages" %>
         <%= yield %>

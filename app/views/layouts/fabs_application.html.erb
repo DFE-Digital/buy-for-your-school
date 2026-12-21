@@ -2,7 +2,7 @@
   <%= render "shared/dfe_header" %>
 
   <div class="page-header <%= @page_header_class %>">
-    <div class="main-container dfe-width-container">
+    <div class="main-container govuk-width-container">
        <%= render partial: "shared/breadcrumbs", locals: { govuk_breadcrumb_builder: govuk_breadcrumb_builder} %>
       <div class="govuk-grid-row">
         <%= yield :page_header %>
@@ -11,7 +11,7 @@
   </div>
 
   <div class="page-with-sidebar">
-    <div class="dfe-width-container">
+    <div class="govuk-width-container">
       <%= yield :pre_main %>
       <div class="govuk-grid-column-two-thirds govuk-!-padding-left-0 govuk-!-margin-top-0 govuk-!-margin-bottom-7">
         <%= yield %>

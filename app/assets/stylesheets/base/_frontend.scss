@@ -17,3 +17,7 @@ td.govuk-table__cell :first-child {
 * {
   font-family: $govuk-font-family !important;
 }
+
+.govuk-width-container {
+  @include govuk-width-container(1200px);
+}
