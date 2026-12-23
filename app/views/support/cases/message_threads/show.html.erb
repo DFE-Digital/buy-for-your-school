@@ -5,7 +5,7 @@
 
   <%= render "support/cases/message_threads/#{@messages.count > 4 ? "greater_than_four_messages" : "four_or_less_messages"}", messages: @messages, current_case: @current_case %>
 
-  <% if @last_received_reply&.inbox? %>
+  <% if @last_received_reply&.inbox? && policy(:cms_portal).modify_case_records? %>
     <details class="govuk-details govuk-!-margin-top-5" open="true">
       <summary class="govuk-details__summary">
         <span class="govuk-details__summary-text">
@@ -23,18 +23,20 @@
     </details>
   <% end %>
 
-  <details class="govuk-details govuk-!-margin-top-5" open="true">
-    <summary class="govuk-details__summary">
-      <span class="govuk-details__summary-text">
-        Forward message
-      </span>
-    </summary>
-    <div class="govuk-details__text">
-      <%= turbo_frame_tag "forward-frame", src: "" do %>
-        <div class="govuk-button-group flex-align-center">
-          <%= button_to I18n.t("support.case.label.message_threads.forward_with_signature"), support_case_message_forwards_path(message_id: @messages.first.id), class: "govuk-button govuk-button--secondary" %>
-        </div>
-      <% end %>
-    </div>
-  </details>
+  <% if policy(:cms_portal).modify_case_records? %>
+    <details class="govuk-details govuk-!-margin-top-5" open="true">
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">
+          Forward message
+        </span>
+      </summary>
+      <div class="govuk-details__text">
+        <%= turbo_frame_tag "forward-frame", src: "" do %>
+          <div class="govuk-button-group flex-align-center">
+            <%= button_to I18n.t("support.case.label.message_threads.forward_with_signature"), support_case_message_forwards_path(message_id: @messages.first.id), class: "govuk-button govuk-button--secondary" %>
+          </div>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
 <% end %>
