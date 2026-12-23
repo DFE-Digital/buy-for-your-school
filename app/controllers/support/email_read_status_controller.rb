@@ -2,6 +2,9 @@ module Support
   class EmailReadStatusController < ApplicationController
     before_action :find_email
 
+    # Viewing an email marks it as read, so reading an email is a case record write.
+    def case_record_read_actions = []
+
     def update
       @email.update!(is_read: new_status)
       update_action_required

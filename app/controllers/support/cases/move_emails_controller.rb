@@ -3,6 +3,8 @@ module Support
     class MoveEmailsController < Cases::ApplicationController
       before_action :back_url, only: %i[index confirm]
 
+      def case_record_read_actions = []
+
       def index
         @case_email_mover = current_case.email_mover
       end

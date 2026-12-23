@@ -47,6 +47,19 @@ describe "Updating email read status" do
     end
   end
 
+  context "when the agent is Digital Team staff" do
+    before { agent_is_signed_in(roles: %w[internal]) }
+
+    let(:support_case) { create(:support_case) }
+    let!(:email) { create(:support_email, ticket: support_case, is_read: false) }
+
+    it "does not mark the email as read and redirects to the not authorised page" do
+      patch support_email_read_status_path(email, status: "read")
+      expect(email.reload.is_read).to be(false)
+      expect(response).to redirect_to(cms_not_authorized_path)
+    end
+  end
+
   context "when marking an email as unread" do
     let(:support_case) { create(:support_case) }
     let!(:email) { create(:support_email, ticket: support_case) }

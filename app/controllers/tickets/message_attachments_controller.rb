@@ -55,6 +55,8 @@ private
 
   def authorize_agent_scope = :access_proc_ops_portal?
 
+  def case_record_read_actions = SupportAgents::CASE_RECORD_READ_ACTIONS
+
   class FilterAttachmentsForm
     include ActiveModel::Model
     attr_accessor :sent_received

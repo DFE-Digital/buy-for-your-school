@@ -23,5 +23,7 @@ module Support
     end
 
     def authorize_agent_scope = :access_individual_cases?
+
+    def case_record_read_actions = SupportAgents::CASE_RECORD_READ_ACTIONS
   end
 end

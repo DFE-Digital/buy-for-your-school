@@ -21,6 +21,8 @@ module Support
 
     private
 
+      def case_record_read_actions = SupportAgents::CASE_RECORD_READ_ACTIONS
+
       def case_request
         @case_request = CaseRequest.find_by(id: params[:id])
       end
