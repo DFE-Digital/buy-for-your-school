@@ -103,6 +103,6 @@ module Support
       @agent = Support::Management::AgentForm.new(**agent.to_h)
     end
 
-    def authorize_agent_scope = [super, :manage_agents?]
+    def authorize_agent_scope = :manage_agents?
   end
 end

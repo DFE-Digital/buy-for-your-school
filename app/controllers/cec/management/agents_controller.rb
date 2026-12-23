@@ -82,6 +82,6 @@ module Cec
             .tap { |p| p[:email] = p[:email].strip if p[:email].present? }
     end
 
-    def authorize_agent_scope = [super, :manage_agents?]
+    def authorize_agent_scope = :manage_agents?
   end
 end
