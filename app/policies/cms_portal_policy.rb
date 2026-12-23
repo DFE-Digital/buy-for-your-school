@@ -17,6 +17,7 @@ class CmsPortalPolicy
 
   # Admin settings access without internal; internal can view management pages but not change them (agents are the exception)
   def manage_admin_settings? = allow_any_of(%w[global_admin procops_admin e_and_o_admin framework_evaluator_admin cec_admin])
+  def view_frameworks_activity_log? = manage_frameworks_activity_log? || allow_any_of(%w[internal])
 
   # Agent management
 
@@ -28,6 +29,7 @@ class CmsPortalPolicy
 
   # Frameworks management
 
+  def manage_frameworks_portal? = allow_any_of(%w[global_admin procops_admin framework_evaluator_admin framework_evaluator procops])
   def manage_frameworks_register_upload? = allow_any_of(%w[global_admin framework_evaluator_admin])
   def manage_frameworks_activity_log? = allow_any_of(%w[global_admin framework_evaluator_admin])
 
