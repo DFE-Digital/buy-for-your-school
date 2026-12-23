@@ -59,4 +59,6 @@ private
   end
 
   def authorize_agent_scope = :access_individual_cases?
+
+  def case_record_write_action? = SupportAgents::CASE_RECORD_WRITE_ACTIONS.include?(action_name)
 end

@@ -4,6 +4,8 @@ module Support
 
     before_action :set_reasons, only: %i[index confirm]
 
+    def case_record_write_action? = true
+
     def index
       unless current_case.opened? || (current_case.initial? && current_case.incoming_email?)
         return redirect_to redirect_path, notice: I18n.t("support.case_closures.flash.error.initial")

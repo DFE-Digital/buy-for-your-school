@@ -6,6 +6,8 @@ module Support
 
     include Support::Concerns::FilterParameters
 
+    def case_record_write_action? = false
+
     def new
       @form = cec_namespace? ? Support::Case.dfe_energy.filtering : Support::Case.filtering
       @back_url = cec_namespace? ? cec_onboarding_cases_path : support_cases_path

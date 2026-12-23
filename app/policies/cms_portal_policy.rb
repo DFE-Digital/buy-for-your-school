@@ -19,6 +19,10 @@ class CmsPortalPolicy
 
   def manage_agents? = allow_any_of(%w[global_admin procops_admin e_and_o_admin cec_admin])
 
+  # Case record modification (internal is view-only for case records)
+
+  def modify_case_records? = allow_any_of(%w[global_admin procops_admin procops cec cec_admin e_and_o_admin e_and_o])
+
   # Frameworks management
 
   def manage_frameworks_register_upload? = allow_any_of(%w[global_admin framework_evaluator_admin])
