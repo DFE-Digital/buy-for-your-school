@@ -41,4 +41,17 @@ describe "Filling out a customer satisfaction survey for a specific service via 
       expect(CustomerSatisfactionSurveyResponse.first.referer).to eq("previous_url")
     end
   end
+
+  context "when the service is Energy for Schools via form submitted email link" do
+    let(:service) { "energy_for_schools" }
+    let(:source) { "form_submitted_email" }
+
+    before { post customer_satisfaction_surveys_path, params: }
+
+    it "saves Energy for Schools as the service and form submitted email as the source" do
+      expect(CustomerSatisfactionSurveyResponse.first.source).to eq("form_submitted_email")
+      expect(CustomerSatisfactionSurveyResponse.first.service).to eq("energy_for_schools")
+      expect(CustomerSatisfactionSurveyResponse.first.referer).to eq("previous_url")
+    end
+  end
 end
