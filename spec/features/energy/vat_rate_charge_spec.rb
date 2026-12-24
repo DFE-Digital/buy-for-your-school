@@ -38,7 +38,12 @@ describe "VAT rate charge", :js do
     choose "5%"
     click_button "Save and continue"
     expect(page).to have_text("Enter the percentage qualifying for reduced VAT")
+    expect(find_field("Percentage of total consumption qualifying for reduced rate of VAT").value).to eq("")
     expect(page).not_to have_text("Enter a VAT registration number")
+
+    fill_in "Percentage of total consumption qualifying for reduced rate of VAT", with: "0"
+    click_button "Save and continue"
+    expect(page).to have_text("The percentage must be a number between 1 and 100 and rounded up to the nearest whole number. For example, 35%")
 
     fill_in "Percentage of total consumption qualifying for reduced rate of VAT", with: invalid_percentage
     fill_in "VAT registration number (optional)", with: invalid_vat_reg_no
