@@ -1,5 +1,5 @@
 .homepage-heading {
-  margin-bottom: 20px;
+  margin-bottom: 30px;
 }
 
 .govuk-service-navigation{
@@ -10,7 +10,7 @@
 .dfe-header--homepage {
   .govuk-service-navigation {
     @extend .govuk-service-navigation--inverse;
-    .dfe-width-container {
+    .govuk-width-container {
       border-top: 1px solid rgba(255, 255, 255);
       border-bottom: 1px solid rgba(255, 255, 255);
     }

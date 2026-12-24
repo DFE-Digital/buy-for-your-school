@@ -26,7 +26,7 @@
 }
 
 // The feedback prompt sits outside a width container, so undo the component's
-// negative margins on smaller screens and let dfe-width-container provide the gutter
+// negative margins on smaller screens and let govuk-width-container provide the gutter
 @include govuk-media-query($until: desktop) {
   .gem-c-feedback {
     margin-right: 0;
