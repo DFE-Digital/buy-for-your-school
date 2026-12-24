@@ -86,13 +86,15 @@ private
     if session[:energy_onboarding] == true
       energy_case_tasks_path = session[:energy_case_tasks_path]
       energy_case_tasks_path.presence || energy_school_selection_path
+    elsif find_framework_entrypoint?
+      # support request journeys start from the profile page, including internal users
+      confirm_sign_in_framework_requests_path
     elsif user.internal?
       # proc ops / internal team members go to case management
       cms_entrypoint_path
     else
-      # - default to the specify dashboard
-      # - support request journeys start from the profile page
-      find_framework_entrypoint? ? confirm_sign_in_framework_requests_path : external_user_path
+      # default to the specify dashboard
+      external_user_path
     end
   end
 
