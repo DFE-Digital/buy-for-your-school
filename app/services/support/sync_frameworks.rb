@@ -5,6 +5,7 @@ module Support
     delegate :statuses, to: ::Frameworks::Framework
 
     def call
+      @providers_by_key = {}
       @frameworks = Solution.all.as_json.map(&:with_indifferent_access)
       update_frameworks if @frameworks.present?
     end
@@ -116,17 +117,27 @@ module Support
     end
 
     def existing_provider(provider_short_name, provider_name)
-      # check provider name exist
-      provider_detail = ::Frameworks::Provider.find_by("LOWER(short_name) = LOWER(?)", provider_short_name)
+      # Resolve each provider once per run so repeated solutions don't rewrite it
+      cache_key = provider_short_name.presence&.strip&.downcase || provider_name.to_s.strip.downcase
+      @providers_by_key[cache_key] ||= find_or_create_provider(provider_short_name, provider_name).id
+    end
+
+    def find_or_create_provider(provider_short_name, provider_name)
+      # Blank initials can't match on short_name, so fall back to name to avoid creating a duplicate each sync
+      provider_detail = if provider_short_name.present?
+                          ::Frameworks::Provider.find_by("LOWER(short_name) = LOWER(?)", provider_short_name.strip)
+                        else
+                          ::Frameworks::Provider.find_by("LOWER(name) = LOWER(?)", provider_name.to_s.strip)
+                        end
+
       if provider_detail
-        if provider_detail.name != provider_name
-          provider_detail.update!(name: provider_name) # to update provider name when title is diff
-        end
+        # Keep the stored name; Contentful titles can disagree across solutions for the same provider
+        provider_detail.update!(name: provider_name) if provider_detail.name.blank? && provider_name.present?
       else
         provider_detail = ::Frameworks::Provider.new(short_name: provider_short_name, name: provider_name)
         provider_detail.save!
       end
-      provider_detail.id
+      provider_detail
     end
 
     def get_framework_status(status, provider_end_date)

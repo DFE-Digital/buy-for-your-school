@@ -451,6 +451,48 @@ describe Support::SyncFrameworks do
           expect(new_framework.is_archived).to be(false)
         end
       end
+
+      context "when solutions share provider initials but have different titles" do
+        let!(:provider_detail) { create(:frameworks_provider, short_name: "ABC", name: "ABC Stored") }
+        let(:solutions) do
+          [
+            { id: contentful_id_1, provider: { initials: "ABC", title: "ABC" }, cat: { ref: "energy", title: "Energy" }, ref: "ref-1", title: framework_1_name, expiry: framework_1_expiry, url: testurl1, descr: "Desc", provider_reference: "PR-1" },
+            { id: contentful_id_2, provider: { initials: "ABC", title: "ABC Limited" }, cat: { ref: "catering", title: "Catering" }, ref: "ref-2", title: framework_2_name, expiry: framework_2_expiry, url: testurl2, descr: "Desc", provider_reference: "PR-2" },
+          ]
+        end
+
+        before do
+          allow(Solution).to receive(:all).and_return(solutions)
+        end
+
+        it "keeps the stored provider name and writes no provider versions" do
+          expect { service.call }.not_to(change { Frameworks::ActivityLoggableVersion.where(item_type: "Frameworks::Provider").count })
+
+          expect(Frameworks::Provider.count).to eq(1)
+          expect(provider_detail.reload.name).to eq("ABC Stored")
+          expect(Frameworks::Framework.where(provider_id: provider_detail.id).count).to eq(2)
+        end
+      end
+
+      context "when provider initials are blank" do
+        let!(:provider_detail) { create(:frameworks_provider, short_name: nil, name: "Laser Energy") }
+        let(:solutions) do
+          [
+            { id: contentful_id_1, provider: { initials: nil, title: "Laser Energy" }, cat: { ref: "energy", title: "Energy" }, ref: "ref-1", title: framework_1_name, expiry: framework_1_expiry, url: testurl1, descr: "Desc", provider_reference: "PR-1" },
+          ]
+        end
+
+        before do
+          allow(Solution).to receive(:all).and_return(solutions)
+        end
+
+        it "reuses the existing provider by name instead of creating a duplicate on each sync" do
+          service.call
+
+          expect { described_class.new.call }.not_to change(Frameworks::Provider, :count)
+          expect(Frameworks::Framework.find_by(contentful_id: contentful_id_1).provider_id).to eq(provider_detail.id)
+        end
+      end
     end
   end
 end
