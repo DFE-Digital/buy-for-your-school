@@ -39,5 +39,8 @@ Loading development environment (Rails 7.0.8)
 |Proc-Ops Admin|Proc-Ops staff|
 |E & O Admin|E & O staff|
 |Framework Evaluator Admin|Framework Evaluator staff|
+|Digital Team Staff Member|Any role|
 
 Any roles not listed cannot grant roles at all.
+
+Digital Team Staff Members can view all data and manage agents, but cannot create, edit, progress or otherwise modify case records, including creating new cases from the case request form (see `modify_case_records?` in `app/policies/cms_portal_policy.rb`).

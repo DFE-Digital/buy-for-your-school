@@ -1,6 +1,8 @@
 module SupportAgents
   extend ActiveSupport::Concern
 
+  CASE_RECORD_WRITE_ACTIONS = %w[new create edit update destroy confirm submit add_attachment remove_attachment].freeze
+
   included do
     rescue_from Pundit::NotAuthorizedError, with: :on_not_authorized_error
 
@@ -29,7 +31,11 @@ module SupportAgents
     Array(authorize_agent_scope).flatten.each do |scope|
       authorize :cms_portal, scope
     end
+    authorize :cms_portal, :modify_case_records? if case_record_write_action?
   end
+
+  # Controllers that modify case records opt in by overriding this.
+  def case_record_write_action? = false
 
   def on_not_authorized_error = redirect_to on_not_authorized_error_redirect_path
 

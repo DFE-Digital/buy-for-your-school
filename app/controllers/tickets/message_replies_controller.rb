@@ -61,4 +61,6 @@ private
   end
 
   def authorize_agent_scope = :access_proc_ops_portal?
+
+  def case_record_write_action? = SupportAgents::CASE_RECORD_WRITE_ACTIONS.include?(action_name)
 end

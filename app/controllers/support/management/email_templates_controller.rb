@@ -59,7 +59,7 @@ module Support
 
     private
 
-      def authorize_agent_scope = [super, :access_individual_cases?]
+      def authorize_agent_scope = [super, :access_individual_cases?, :access_admin_settings?]
 
       def form_params
         params.require(:email_template_form).permit(

@@ -35,6 +35,8 @@ module Support
 
   private
 
+    def case_record_write_action? = SupportAgents::CASE_RECORD_WRITE_ACTIONS.include?(action_name)
+
     def case_request
       @case_request = CaseRequest.find_by(id: params[:id])
     end
