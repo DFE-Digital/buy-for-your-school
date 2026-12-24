@@ -612,7 +612,7 @@ en:
       takes_five_minutes: (takes 5 minutes)
       link:
         label: What did you think of this service?
-        url: /customer_satisfaction_surveys/new?service=energy_for_schools&source=confirmation_screenton_screen
+        url: /customer_satisfaction_surveys/new?service=energy_for_schools&source=confirmation_screen
     service_availability:
       heading: Service only available for individual schools
       body:

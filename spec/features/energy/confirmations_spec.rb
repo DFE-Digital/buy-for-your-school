@@ -24,5 +24,8 @@ describe "School selection", :js do
     click_link "What did you think of this service?"
     expect(page).to have_text("Get help buying for schools feedback")
     expect(page).to have_text("Thank you for taking the time to give us your feedback.")
+
+    click_button "Continue"
+    expect(page).to have_current_path(%r{/customer_satisfaction_surveys/.*/recommendation_likelihood/edit})
   end
 end
