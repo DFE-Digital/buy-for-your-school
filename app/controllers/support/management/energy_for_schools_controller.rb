@@ -50,6 +50,6 @@ module Support
       send("#{portal_namespace}_management_path")
     end
 
-    def authorize_agent_scope = [super, :manage_agents?]
+    def authorize_agent_scope = [super, :manage_agents?, :access_admin_settings?]
   end
 end

@@ -3,6 +3,8 @@
 module Engagement
   module Cases
     class UploadsController < Engagement::CasesController
+      def case_record_read_actions = %w[list]
+
       def upload
         if file_is_safe?
           upload = EngagementCaseUpload.pending.create!(

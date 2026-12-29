@@ -3,6 +3,8 @@ module Support
     before_action :back_url
     before_action :set_form_options, only: %i[index create]
 
+    def case_record_read_actions = []
+
     def index
       @case_transferrer = current_case.transferrer
     end

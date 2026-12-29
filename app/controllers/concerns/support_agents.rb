@@ -1,6 +1,8 @@
 module SupportAgents
   extend ActiveSupport::Concern
 
+  CASE_RECORD_READ_ACTIONS = %w[index show].freeze
+
   included do
     rescue_from Pundit::NotAuthorizedError, with: :on_not_authorized_error
 
@@ -29,6 +31,17 @@ module SupportAgents
     Array(authorize_agent_scope).flatten.each do |scope|
       authorize :cms_portal, scope
     end
+    authorize :cms_portal, :modify_case_records? if case_record_write_action?
+  end
+
+  # Controllers that can modify case records opt in by overriding this with the actions every agent may call.
+  # Any other action on those controllers requires modify_case_records?. Other controllers return nil.
+  def case_record_read_actions = nil
+
+  def case_record_write_action?
+    return false if case_record_read_actions.nil?
+
+    !case_record_read_actions.include?(action_name)
   end
 
   def on_not_authorized_error = redirect_to on_not_authorized_error_redirect_path

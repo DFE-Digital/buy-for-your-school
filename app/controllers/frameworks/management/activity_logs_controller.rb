@@ -7,5 +7,5 @@ class Frameworks::Management::ActivityLogsController < Frameworks::Management::A
 
 private
 
-  def authorize_agent_scope = [super, :manage_frameworks_activity_log?]
+  def authorize_agent_scope = [super, :view_frameworks_activity_log?]
 end

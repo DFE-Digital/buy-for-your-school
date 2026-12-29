@@ -1,3 +1,4 @@
+<% if policy(:cms_portal).modify_case_records? %>
 <details class="govuk-details">
   <summary class="govuk-details__summary">
     <span class="govuk-details__summary-text">
@@ -15,3 +16,4 @@
     </div>
   </div>
 </details>
+<% end %>
