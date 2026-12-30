@@ -37,7 +37,8 @@ export default class extends Controller {
             text
           }
         }
-      })
+      }),
+      keepalive: true
     })
   }
 }
