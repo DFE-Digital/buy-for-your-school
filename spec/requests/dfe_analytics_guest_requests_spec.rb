@@ -14,7 +14,7 @@ RSpec.describe "Guest analytics requests", type: :request do
       end
 
       it "handles a guest's background event without a sign-in redirect or authentication flash", :aggregate_failures do
-        post dfe_analytics_events_path, params: engagement_event, as: :json
+        post events_path, params: engagement_event, as: :json
 
         expect(response).to have_http_status(:no_content)
         expect(response.headers["Location"]).to be_nil
@@ -26,7 +26,7 @@ RSpec.describe "Guest analytics requests", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).not_to include(I18n.t("banner.session.visitor"))
 
-        post dfe_analytics_events_path, params: engagement_event, as: :json
+        post events_path, params: engagement_event, as: :json
 
         # Directly navigate to the first page of RFH (Do you have a DfE Sign-in account?)
         get sign_in_framework_requests_path
