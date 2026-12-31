@@ -26,4 +26,14 @@ RSpec.describe EventsController do
       "namespace" => "specify",
     )
   end
+
+  it "prevents session persistence even if event delivery raises an exception" do
+    allow(DfE::Analytics::SendEvents).to receive(:do).and_raise(StandardError, "Event delivery failed")
+
+    expect {
+      post :create, params: { event: { type: "page_engagement", data: {} } }
+    }.to raise_error(StandardError, "Event delivery failed")
+
+    expect(controller.request.session_options[:skip]).to be(true)
+  end
 end

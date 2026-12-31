@@ -1,5 +1,7 @@
 class EventsController < ApplicationController
   skip_before_action :authenticate_user!, :track_button_click
+  prepend_before_action :verify_authenticity_token
+  prepend_around_action :without_session_persistence
 
   EVENT_ALLOWLIST = {
     external_link_clicked: %i[text href],
@@ -18,6 +20,13 @@ class EventsController < ApplicationController
   end
 
 private
+
+  def without_session_persistence
+    yield
+  ensure
+    # Prevent analytics request from modifying session state
+    request.session_options[:skip] = true
+  end
 
   def event_params
     params.require(:event).permit(:type, data: {})
