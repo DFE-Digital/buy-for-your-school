@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   root "categories#index"
 
   # DfE analytics
-  post "/dfe_analytics_events", to: "dfe_analytics_events#create"
+  post "/events", to: "events#create"
 
   # Misc
   get "health_check" => "application#health_check"
@@ -647,7 +647,6 @@ Rails.application.routes.draw do
   resources :contentful_webhooks, only: %i[create]
 
   get "/search", to: "search#index"
-  post "/events", to: "events#create"
 
   resources :page_feedbacks, only: [:create] do
     collection do

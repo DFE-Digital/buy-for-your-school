@@ -22,7 +22,7 @@ RSpec.describe "Tracking events", type: :request do
       },
     }.each do |type, data|
       it "forwards the #{type} event to DfE Analytics" do
-        post "/events",
+        post events_path,
              params: { event: { type:, data: data.merge(unexpected: "ignored") } }.to_json,
              headers: { "Content-Type" => "application/json", "Accept" => "*/*" }
 
@@ -36,13 +36,22 @@ RSpec.describe "Tracking events", type: :request do
     end
 
     it "rejects event types that are not in the tracking allowlist" do
-      post "/events",
+      post events_path,
            params: { event: { type: "unsupported_event", data: {} } }.to_json,
            headers: { "Content-Type" => "application/json", "Accept" => "*/*" }
 
       expect(response).to have_http_status(:bad_request)
       expect(sent_events.map { |event| event.as_json.with_indifferent_access[:event_type].to_s })
         .not_to include("unsupported_event")
+    end
+
+    it "does not generate a button-click event for an analytics POST" do
+      post events_path,
+           params: { event: { type: "page_engagement", data: { page_path: "/cms", engaged_time_ms: 10_000 } } }.to_json,
+           headers: { "Content-Type" => "application/json", "Accept" => "*/*" }
+
+      expect(sent_events.map { |event| event.as_json.fetch("event_type").to_s }).not_to include("button_click")
+      expect(sent_events.map { |event| event.as_json.fetch("event_type").to_s }).to include("page_engagement")
     end
   end
 end
