@@ -1,5 +1,5 @@
 class EventsController < ApplicationController
-  skip_before_action :authenticate_user!
+  skip_before_action :authenticate_user!, :track_button_click
 
   EVENT_ALLOWLIST = {
     external_link_clicked: %i[text href],
